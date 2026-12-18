@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Development Strategies Lab</title>
+<script>try{var p=JSON.parse(localStorage.getItem("dsl-ch7-prefs")||"{}"),r=document.documentElement,h=r.getAttribute("data-theme"),d=(p.theme==="dark"||p.theme==="light")?p.theme==="dark":(h==="dark"||h==="light")?h==="dark":matchMedia("(prefers-color-scheme: dark)").matches;r.classList.toggle("dk",d);r.style.colorScheme=d?"dark":"light";if(p.contrast)r.classList.add("hc")}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, encouraging study companion for first-year SAD students — clear steps, no clutter.
+   IDEA: a lab notebook with a learning path: learn → simulate → practise → track, each stage checks off.
+   PICTURE: a live learning-path map with a progress ring that fills as the student works.
+   COLOUR and TYPE: the lecture deck's navy, teal and gold on white; deep navy at night. Plus Jakarta Sans; Atkinson Hyperlegible as the readable option.
+   LAYOUT: sticky toolbar; hero (instructions + path map); Learn grid; Simulate tabs; Practise quiz; Progress dashboard. */
+:root{color-scheme:light;--gold:#e5b44b;--font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--fs:100%;
+--bg:#ffffff;--surf:#f3f5f7;--card:#ffffff;--ink:#1f2633;--mut:#4f5b70;--head:#142d4e;--line:#d9dee6;
+--teal:#0b7a76;--tealf:#16a6a1;--goldt:#8a6212;--red:#b0432f;--btn:#142d4e;--btnt:#ffffff;--ring:#142d4e}
+html.dk{color-scheme:dark;--bg:#0d1828;--surf:#132238;--card:#1a2d47;--ink:#e7edf5;--mut:#a7b4c7;--head:#f1f5fa;--line:#2b4262;
+--teal:#5fd6cc;--tealf:#2bb7b0;--goldt:#f0c869;--red:#ff8f7a;--btn:#5fd6cc;--btnt:#0d1828;--ring:#5fd6cc}
+html.hc{--ink:#000;--mut:#111;--head:#000;--line:#000;--teal:#004d4a;--surf:#fff;--bg:#fff;--card:#fff}
+html.dk.hc{--ink:#fff;--mut:#f2f2f2;--head:#fff;--line:#fff;--teal:#7ff5ea;--surf:#000;--bg:#000;--card:#000}
+:root[data-font=readable]{--font:"Atkinson Hyperlegible",Verdana,sans-serif}
+:root[data-font=readable] body{letter-spacing:.02em;word-spacing:.08em;line-height:1.7}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{font-size:var(--fs);scroll-padding-top:84px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 var(--font);overflow-x:clip}
+h1,h2,h3{color:var(--head);line-height:1.12;text-wrap:balance;margin:0}
+h2{font-size:clamp(1.6rem,3vw,2.2rem)}h3{font-size:1.15rem}
+p{margin:.4em 0}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--surf)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.btn{min-height:44px;padding:10px 18px;border-radius:10px;border:2px solid var(--btn);background:var(--btn);color:var(--btnt);font-weight:700}
+.btn.ghost{background:transparent;color:var(--head);border-color:var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:12px;top:-60px;background:var(--btn);color:var(--btnt);padding:10px 14px;border-radius:8px;z-index:99}.skip:focus{top:10px}
+.lead{font-size:1.08rem;color:var(--mut);max-width:62ch}
+.how{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:14px 0;font-size:.95rem}
+.how svg{flex:none;color:var(--teal);margin-top:3px}
+.secHead{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:6px}
+.say{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--head);font-weight:600;font-size:.92rem}
+.say[aria-pressed=true]{background:var(--btn);color:var(--btnt);border-color:var(--btn)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+:root[data-motion=reduce] *{animation:none!important;transition:none!important}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" data-i="skip">Skip to main content</a>
+
+<style>
+.top{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:12px;padding:8px max(5vw,16px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--head);margin-right:auto}
+.brand b{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--btn);color:var(--btnt);font-size:.9rem}
+.nav{display:flex;gap:2px;flex-wrap:wrap}
+.nav a{padding:10px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;font-size:.95rem;min-height:44px;display:flex;align-items:center}
+.nav a:hover{background:var(--surf)}
+.tools{display:flex;gap:6px}
+.tool{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--head);font-weight:700;display:grid;place-items:center;padding:0 10px}
+.tool[aria-pressed=true]{background:var(--btn);color:var(--btnt);border-color:var(--btn)}
+.panel{position:fixed;right:max(2vw,10px);top:70px;z-index:50;width:min(360px,94vw);background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(0,0,0,.22);padding:18px}
+.panel[hidden]{display:none}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.row:last-of-type{border:0}
+.sw{width:54px;height:30px;border-radius:999px;border:2px solid var(--line);background:var(--surf);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--mut);transition:left .2s}
+.sw[aria-checked=true]{background:var(--btn);border-color:var(--btn)}.sw[aria-checked=true]::after{left:27px;background:var(--btnt)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-width:44px;min-height:40px;border:0;background:transparent;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--btn);color:var(--btnt)}
+@media(max-width:860px){.nav{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap}.nav a{flex:none}}
+@media(max-width:520px){.brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.top .wrap{gap:6px;padding-block:6px}}
+</style>
+<header class="top">
+ <div class="wrap">
+  <div class="brand"><b>7</b><span data-i="brand">Development Strategies Lab</span></div>
+  <nav class="nav" aria-label="Sections" data-ia="navlbl">
+   <a href="#learn" data-i="nLearn">Learn</a><a href="#terms" data-i="nTerms">Key terms</a><a href="#simulate" data-i="nSim">Simulate</a><a href="#practise" data-i="nPrac">Practise</a><a href="#progress" data-i="nProg">My progress</a>
+  </nav>
+  <div class="tools">
+   <button class="tool" id="langBtn" aria-label="Tukar ke Bahasa Melayu">BM</button>
+   <button class="tool" id="themeBtn" aria-label="Switch to dark mode"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+   <button class="tool" id="voiceBtn" aria-pressed="false" aria-label="Voiceover off. Turn on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></button>
+   <button class="tool" id="a11yBtn" aria-expanded="false" aria-controls="a11y" aria-label="Accessibility settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="4" r="2"/><path d="M4 8l8 2 8-2M12 10v5l-3 7M12 15l3 7"/></svg></button>
+  </div>
+ </div>
+</header>
+
+<div class="panel" id="a11y" role="dialog" aria-modal="false" aria-labelledby="a11yT" hidden>
+ <h3 id="a11yT" data-i="aTitle">Accessibility</h3>
+ <div class="row"><span data-i="aSize">Text size</span><div class="seg" role="group" aria-label="Text size" id="fsSeg"><button data-fs="90" aria-label="Smaller">A−</button><button data-fs="100" aria-label="Normal">A</button><button data-fs="115" aria-label="Larger">A+</button><button data-fs="130" aria-label="Largest">A++</button></div></div>
+ <div class="row"><span id="l1" data-i="aContrast">High contrast</span><button class="sw" role="switch" aria-checked="false" aria-labelledby="l1" data-pref="contrast"></button></div>
+ <div class="row"><span id="l2" data-i="aFont">Easy-to-read font</span><button class="sw" role="switch" aria-checked="false" aria-labelledby="l2" data-pref="readable"></button></div>
+ <div class="row"><span id="l3" data-i="aMotion">Reduce motion</span><button class="sw" role="switch" aria-checked="false" aria-labelledby="l3" data-pref="motion"></button></div>
+ <div class="row"><span id="l4" data-i="aAuto">Read quiz questions & feedback aloud</span><button class="sw" role="switch" aria-checked="false" aria-labelledby="l4" data-pref="autoRead"></button></div>
+ <div class="row"><span data-i="aRate">Voice speed</span><div class="seg" role="group" aria-label="Voice speed" id="rateSeg"><button data-rate="0.8">0.8×</button><button data-rate="1">1×</button><button data-rate="1.2">1.2×</button></div></div>
+ <p style="font-size:.85rem;color:var(--mut)" data-i="aNote">Keyboard: Tab to move, Enter or Space to choose. All settings are remembered on this device.</p>
+ <button class="btn" id="a11yClose" style="width:100%;margin-top:6px" data-i="close">Close</button>
+</div>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.hero h1{font-size:clamp(2rem,4.4vw,3.2rem);line-height:1.05}
+.eyebrow{display:inline-block;font-weight:700;color:var(--teal);font-size:.95rem;margin-bottom:10px}
+.steps{list-style:none;padding:0;margin:18px 0;display:grid;gap:10px}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
+.steps .n{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--surf);color:var(--head);font-weight:800;border:1px solid var(--line)}
+.steps strong{color:var(--head)}
+.map{background:var(--surf);border-radius:20px;padding:20px;border:1px solid var(--line)}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.saved{font-size:.85rem;color:var(--mut);margin-top:8px;display:flex;gap:6px;align-items:center}
+.saved i{width:9px;height:9px;border-radius:50%;background:var(--mut);display:inline-block}
+.saved.ok i{background:var(--tealf)}
+.ctas{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main id="main">
+<section class="band" aria-labelledby="hT">
+ <div class="wrap hero">
+  <div>
+   <span class="eyebrow" data-i="eyebrow">Systems Analysis and Design · Chapter 7</span>
+   <h1 id="hT" data-i="hTitle">Choose how to build a system — and prove it with numbers</h1>
+   <p class="lead" data-i="hLead">Learn the strategies, try them in three simulations, test yourself, and watch your progress grow. Work at your own pace; your progress is saved as you go.</p>
+   <ol class="steps">
+    <li><span class="n">1</span><div><strong data-i="s1t">Learn</strong> — <span data-i="s1d">open the 6 topic cards and the 47 key terms. Read or listen, then mark what you understand.</span></div></li>
+    <li><span class="n">2</span><div><strong data-i="s2t">Simulate</strong> — <span data-i="s2d">move the sliders and watch the decision change. Complete each challenge.</span></div></li>
+    <li><span class="n">3</span><div><strong data-i="s3t">Practise</strong> — <span data-i="s3d">answer 12 quick questions. You get instant feedback and an explanation.</span></div></li>
+    <li><span class="n">4</span><div><strong data-i="s4t">Track</strong> — <span data-i="s4d">see your scores, strong and weak topics, and badges earned.</span></div></li>
+   </ol>
+   <div class="ctas"><a class="btn" href="#learn" id="continueBtn" style="text-decoration:none;display:inline-flex;align-items:center" data-i="start">Start learning</a><button class="say" data-say="guide" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><span data-i="listenGuide">Listen to the guide</span></button></div>
+  </div>
+  <div class="map" role="img" aria-labelledby="mapLbl">
+   <span class="sr" id="mapLbl"></span>
+   <div class="fig" id="pathFig"><svg id="pathSvg" aria-hidden="true"></svg></div>
+   <div class="saved" id="savedNote"><i></i><span data-i="savLocal">Progress saved on this device</span></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.mods{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px;margin-top:18px}
+.mod{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.mod summary{list-style:none;cursor:pointer;padding:18px;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;min-height:44px}
+.mod summary::-webkit-details-marker{display:none}
+.ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--surf);color:var(--teal)}
+.mod .sec{font-size:.82rem;color:var(--mut);font-weight:600}
+.tick{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:transparent}
+.mod.done .tick{background:var(--tealf);border-color:var(--tealf);color:#fff}
+.mod .body{padding:0 18px 18px;border-top:1px solid var(--line)}
+.mod ul{padding-left:1.2em;margin:12px 0}.mod li{margin:6px 0}
+.ex{background:var(--surf);border-radius:10px;padding:10px 12px;font-size:.95rem}
+.ex b{color:var(--teal)}
+.modAct{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+</style>
+<section class="band alt" id="learn" aria-labelledby="lT">
+ <div class="wrap">
+  <div class="secHead"><h2 id="lT" data-i="lTitle">Learn: six key ideas</h2><button class="say" data-say="learn" aria-pressed="false"><span data-i="listen">Listen</span></button></div>
+  <div class="how"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span data-i="lHow">How to use: tap a card to open it. Read the key points and the Malaysian example, or press Listen. When you understand it, press “Mark as learned”. Your Learn bar fills up.</span></div>
+  <div class="mods" id="mods"></div>
+ </div>
+</section>
+
+<style>
+.tbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+.tbar input[type=search]{flex:1 1 220px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:1rem}
+.tbar select{min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:1rem}
+.kcount{font-weight:700;color:var(--teal);margin-left:auto}
+.kmeter{height:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;overflow:hidden;margin-bottom:14px}.kmeter i{display:block;height:100%;background:var(--tealf);transition:width .3s}
+.terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.term{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.term.known{border-color:var(--tealf);box-shadow:inset 0 0 0 1px var(--tealf)}
+.term h3{font-size:1.05rem}
+.term .tother{font-size:.88rem;color:var(--mut);font-style:italic}
+.tchip{align-self:flex-start;font-size:.78rem;font-weight:700;color:var(--teal);background:var(--surf);border-radius:999px;padding:3px 10px}
+.term p{margin:4px 0 8px;font-size:.97rem}
+.term .modAct{margin-top:auto}
+.term .btn,.term .say{min-height:44px;padding:8px 12px;font-size:.9rem}
+.fc{max-width:720px;margin:0 auto;text-align:center}
+.fcard{background:var(--card);border:2px solid var(--line);border-radius:20px;min-height:260px;padding:28px 22px;display:grid;place-items:center;cursor:pointer;width:100%;font:inherit;color:inherit}
+.fcard.back{border-color:var(--tealf)}
+.fcard .big2{font-size:clamp(1.5rem,4vw,2.2rem);font-weight:800;color:var(--head);line-height:1.15}
+.fcard .def{font-size:1.15rem;line-height:1.55;max-width:56ch}
+.fcnav{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}
+.empty{padding:20px;text-align:center;color:var(--mut)}
+</style>
+<section class="band" id="terms" aria-labelledby="kT">
+ <div class="wrap">
+  <div class="secHead"><h2 id="kT" data-i="kTitle">Key terms: the chapter’s vocabulary</h2><button class="say" data-say="terms" aria-pressed="false"><span data-i="listen">Listen</span></button></div>
+  <div class="how"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span data-i="kHow">How to use: search or filter by topic. In List view, read each term in English and BM and press “I know this” when you can explain it. In Flashcards view, try to recall the meaning, then flip the card (Space) and use the arrow keys to move. Test yourself with the Key terms quiz in Practise.</span></div>
+  <div class="tbar">
+   <label for="kSearch" class="sr" data-i="kSearch">Search terms</label><input type="search" id="kSearch" data-ph="kSearch" placeholder="Search terms" autocomplete="off">
+   <label for="kTopic" class="sr" data-i="qTopicL">Topic</label><select id="kTopic"></select>
+   <div class="seg" role="group" data-ia="kView" aria-label="View"><button id="vList" aria-pressed="true" data-i="vList">List</button><button id="vCards" aria-pressed="false" data-i="vCards">Flashcards</button></div>
+   <span class="kcount" id="kCount" aria-live="polite"></span>
+  </div>
+  <div class="kmeter" aria-hidden="true"><i id="kMeter"></i></div>
+  <div id="kList" class="terms"></div>
+  <div id="kCards" class="fc" hidden></div>
+ </div>
+</section>
+
+<style>
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.tab{min-height:44px;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:700;color:var(--head);display:flex;gap:8px;align-items:center}
+.tab[aria-selected=true]{background:var(--btn);color:var(--btnt);border-color:var(--btn)}
+.tab .dot{width:10px;height:10px;border-radius:50%;background:var(--line)}.tab .dot.on{background:var(--gold)}
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;align-items:start}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.ctl{margin:12px 0}
+.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:.95rem}
+.ctl output{color:var(--teal);font-weight:800;white-space:nowrap}
+.ctl small{display:block;color:var(--mut);font-size:.82rem}
+input[type=range]{width:100%;height:44px;accent-color:var(--tealf)}
+input[type=number]{width:100%;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:1rem}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.chipb{min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surf);font-weight:600;font-size:.88rem}
+.bars{display:grid;gap:12px;margin:10px 0}
+.bar{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.2em;gap:10px;align-items:center;font-size:.95rem}
+.bar .tr{height:22px;background:var(--surf);border-radius:6px;overflow:hidden}
+.bar .fl{height:100%;background:var(--mut);border-radius:6px;transition:width .35s}
+.bar.win .fl{background:var(--tealf)}.bar.win b{color:var(--teal)}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.verdict{border-radius:12px;padding:14px;background:var(--surf);margin-top:10px}
+.verdict strong{color:var(--head);font-size:1.1rem}
+.chal{margin-top:14px;border:2px dashed var(--gold);border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start}
+.chal.done{border-style:solid;background:color-mix(in srgb,var(--gold) 14%,transparent)}
+.chal b{color:var(--goldt)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpi{background:var(--surf);border-radius:12px;padding:12px}
+.kpi span{display:block;font-size:.85rem;color:var(--mut);font-weight:600}
+.kpi b{font-size:clamp(1.2rem,2.4vw,1.6rem);color:var(--head);white-space:nowrap}
+.grid4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--head)}
+td.win{background:color-mix(in srgb,var(--gold) 30%,transparent);font-weight:800}
+.note{font-size:.82rem;color:var(--mut);margin-top:8px}
+@media(max-width:900px){.sim{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.kpis{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band alt" id="simulate" aria-labelledby="sT">
+ <div class="wrap">
+  <div class="secHead"><h2 id="sT" data-i="sTitle">Simulate: make the decision yourself</h2><button class="say" data-say="sim" aria-pressed="false"><span data-i="listen">Listen</span></button></div>
+  <div class="how"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span data-i="sHow">How to use: pick a simulation tab. Try a ready-made scenario first, then change the sliders and watch the result update instantly. Each simulation has one gold challenge — complete it to earn progress.</span></div>
+  <div class="tabs" role="tablist" aria-label="Simulations" id="simTabs">
+   <button class="tab" role="tab" id="t-mob" aria-controls="p-mob" aria-selected="true"><i class="dot" id="d-mob"></i><span data-i="sim1">Make or buy?</span></button>
+   <button class="tab" role="tab" id="t-cba" aria-controls="p-cba" aria-selected="false" tabindex="-1"><i class="dot" id="d-cba"></i><span data-i="sim2">Cost-benefit calculator</span></button>
+   <button class="tab" role="tab" id="t-ven" aria-controls="p-ven" aria-selected="false" tabindex="-1"><i class="dot" id="d-ven"></i><span data-i="sim3">Vendor evaluation</span></button>
+  </div>
+
+  <div role="tabpanel" id="p-mob" aria-labelledby="t-mob" class="sim">
+   <div class="box">
+    <h3 data-i="mobH">Describe the organisation</h3>
+    <p class="note" style="margin-top:4px" data-i="mobP">Rate each factor from 1 (low) to 5 (high).</p>
+    <div class="presets" id="mobPresets"></div>
+    <div id="mobCtl"></div>
+   </div>
+   <div class="box" aria-live="polite">
+    <h3 data-i="mobR">Which strategy fits best?</h3>
+    <div class="bars" id="mobBars"></div>
+    <div class="verdict" id="mobVerdict"></div>
+    <div class="chal" id="mobChal"><span aria-hidden="true">★</span><div><b data-i="chal">Challenge</b> — <span data-i="mobC">Find a setting where “Customise a package” becomes the best fit. Hint: think “partly unique”.</span></div></div>
+   </div>
+  </div>
+
+  <div role="tabpanel" id="p-cba" aria-labelledby="t-cba" class="sim" hidden>
+   <div class="box">
+    <h3 data-i="cbaH">Enter the project figures (RM)</h3>
+    <div class="presets"><button class="chipb" id="cbaPreset" data-i="cbaPre">Lecture example: RM50,000 app</button></div>
+    <div class="ctl"><label for="inv"><span data-i="inv">Initial investment (Year 0)</span></label><input type="number" id="inv" min="0" step="1000" inputmode="numeric"></div>
+    <div class="grid4" id="nbIn"></div>
+    <div class="ctl"><label for="rate"><span data-i="rate">Discount rate</span><output id="rateOut"></output></label><input type="range" id="rate" min="0" max="30" step="0.5"></div>
+   </div>
+   <div class="box" aria-live="polite">
+    <div class="kpis">
+     <div class="kpi"><span data-i="pb">Payback period</span><b id="kPb"></b></div>
+     <div class="kpi"><span>ROI</span><b id="kRoi"></b></div>
+     <div class="kpi"><span>NPV</span><b id="kNpv"></b></div>
+    </div>
+    <div class="fig" style="min-height:240px;margin-top:12px"><svg id="cbaSvg" role="img" aria-labelledby="cbaLbl"><title id="cbaLbl">Cumulative cash flow chart</title></svg></div>
+    <div class="verdict" id="cbaVerdict"></div>
+    <div class="chal" id="cbaChal"><span aria-hidden="true">★</span><div><b data-i="chal">Challenge</b> — <span data-i="cbaC">Move the discount rate until NPV is almost zero (between −RM500 and +RM500). That rate is the project’s break-even return.</span></div></div>
+    <p class="note" data-i="cbaNote">Formulas: Payback = years until cumulative cash flow ≥ 0. ROI = (total net benefits − investment) ÷ investment. NPV = Σ benefit ÷ (1 + r)ⁿ − investment. Yearly figures are net of operating costs. Illustrative teaching data.</p>
+   </div>
+  </div>
+
+  <div role="tabpanel" id="p-ven" aria-labelledby="t-ven" class="sim" hidden>
+   <div class="box">
+    <h3 data-i="venH">Set how important each criterion is</h3>
+    <p class="note" style="margin-top:4px" data-i="venP">Weights are turned into percentages automatically. Vendor scores (1–10) stay the same.</p>
+    <div class="presets"><button class="chipb" data-w="eq" data-i="wEq">Equal (unweighted)</button><button class="chipb" data-w="sec" data-i="wSec">Security first</button><button class="chipb" data-w="bud" data-i="wBud">Budget first</button></div>
+    <div id="venCtl"></div>
+   </div>
+   <div class="box" aria-live="polite">
+    <h3 data-i="venR">Learning management system: three vendors</h3>
+    <div style="overflow-x:auto"><table id="venTbl"></table></div>
+    <div class="bars" id="venBars"></div>
+    <div class="verdict" id="venVerdict"></div>
+    <div class="chal" id="venChal"><span aria-hidden="true">★</span><div><b data-i="chal">Challenge</b> — <span data-i="venC">Vendor C never wins on equal weights. Change the weights so Vendor C wins.</span></div></div>
+    <p class="note" data-i="venNote">Vendors and scores are illustrative. Method follows Textbook Figure 7-15 (unweighted vs. weighted evaluation models).</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.quiz{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr);gap:22px;align-items:start}
+.qhead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:700;color:var(--mut);font-size:.92rem}
+.qbar{height:8px;background:var(--surf);border-radius:999px;margin:10px 0 16px;overflow:hidden}.qbar i{display:block;height:100%;background:var(--tealf);transition:width .3s}
+.qtext{font-size:1.25rem;font-weight:700;color:var(--head);margin:4px 0 14px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;min-height:52px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:600;display:flex;gap:12px;align-items:center}
+.opt kbd{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--surf);font:inherit;font-weight:800;color:var(--head)}
+.opt:hover:not(:disabled){border-color:var(--tealf)}
+.opt.ok{border-color:var(--tealf);background:color-mix(in srgb,var(--tealf) 14%,transparent)}
+.opt.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;padding:14px;border-radius:12px;background:var(--surf)}
+.fb[hidden]{display:none}.fb strong{display:block;font-size:1.05rem}
+.fb.ok strong{color:var(--teal)}.fb.no strong{color:var(--red)}
+.qnav{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+.startq select{min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);width:100%;font-size:1rem}
+.big{font-size:clamp(2.4rem,6vw,3.6rem);font-weight:800;color:var(--head);line-height:1}
+@media(max-width:900px){.quiz{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band alt" id="practise" aria-labelledby="pT">
+ <div class="wrap">
+  <div class="secHead"><h2 id="pT" data-i="pTitle">Practise: check your understanding</h2><button class="say" data-say="prac" aria-pressed="false"><span data-i="listen">Listen</span></button></div>
+  <div class="how"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span data-i="pHow">How to use: choose “All topics” for the full 12-question quiz (this counts towards your best score), or pick one topic to revise. Choose an answer — or press keys 1–4. Read the explanation, then press Next.</span></div>
+  <div class="quiz">
+   <div class="box" id="qBox"></div>
+   <div class="box startq">
+    <h3 data-i="qSet">Quiz settings</h3>
+    <label for="qTopic" class="sr" data-i="qTopicL">Topic</label>
+    <select id="qTopic" style="margin:12px 0"></select>
+    <button class="btn" id="qStart" style="width:100%" data-i="qStart">Start quiz</button>
+    <p class="note" id="qBest"></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.dash{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:22px}
+.ringBox{display:grid;justify-items:center;align-content:start;text-align:center;gap:10px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--surf);border-radius:12px;padding:14px}
+.stat span{display:block;color:var(--mut);font-size:.85rem;font-weight:600}.stat b{font-size:1.5rem;color:var(--head)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px;margin-top:10px}
+.bdg{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;gap:10px;align-items:center;opacity:.5}
+.bdg.on{opacity:1;border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,transparent)}
+.bdg i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--surf);font-style:normal;font-weight:800;color:var(--goldt)}
+.bdg b{font-size:.92rem;color:var(--head);display:block}.bdg small{font-size:.8rem;color:var(--mut)}
+.hist{list-style:none;padding:0;margin:8px 0 0}.hist li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.93rem}
+.next{background:var(--btn);color:var(--btnt);border-radius:14px;padding:16px;margin-top:14px}
+.next b{display:block;font-size:1.05rem}
+.confirm{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+@media(max-width:900px){.dash{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band" id="progress" aria-labelledby="gT">
+ <div class="wrap">
+  <div class="secHead"><h2 id="gT" data-i="gTitle">My progress</h2><button class="say" data-say="prog" aria-pressed="false"><span data-i="listen">Listen</span></button></div>
+  <div class="how"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><span data-i="gHow">How it is calculated: Learn 30% (6 topics and 47 key terms) + Simulate 30% (explore 3 simulations and complete 3 challenges) + Practise 40% (your best full-quiz score).</span></div>
+  <div class="dash">
+   <div class="box ringBox">
+    <svg width="210" height="210" viewBox="0 0 210 210" role="img" aria-labelledby="ringLbl"><title id="ringLbl">Overall progress</title><circle cx="105" cy="105" r="88" fill="none" style="stroke:var(--surf)" stroke-width="18"/><circle id="ring" cx="105" cy="105" r="88" fill="none" style="stroke:var(--ring);transition:stroke-dashoffset .6s" stroke-width="18" stroke-linecap="round" transform="rotate(-90 105 105)" stroke-dasharray="553" stroke-dashoffset="553"/><text id="ringTxt" x="105" y="115" text-anchor="middle" font-size="40" font-weight="800" style="fill:var(--head)" font-family="inherit">0%</text></svg>
+    <b data-i="overall" style="color:var(--head)">Overall progress</b>
+    <div class="next" id="nextStep" style="width:100%;text-align:left"></div>
+   </div>
+   <div class="box">
+    <div class="stats">
+     <div class="stat"><span data-i="stL">Topics learned</span><b id="stL">0/6</b></div>
+     <div class="stat"><span data-i="stK">Key terms known</span><b id="stK">0/47</b></div>
+     <div class="stat"><span data-i="stS">Simulations</span><b id="stS">0/6</b></div>
+     <div class="stat"><span data-i="stQ">Best quiz score</span><b id="stQ">–</b></div>
+    </div>
+    <h3 data-i="topicAcc">Accuracy by topic</h3>
+    <div class="bars" id="topicBars"></div>
+    <h3 style="margin-top:16px" data-i="badgesH">Badges</h3>
+    <div class="badges" id="badges"></div>
+    <h3 style="margin-top:16px" data-i="histH">Recent quiz attempts</h3>
+    <ul class="hist" id="hist"></ul>
+    <div class="confirm" id="resetBox"><button class="btn ghost" id="resetBtn" data-i="reset">Reset my progress</button></div>
+   </div>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer class="band alt" style="padding-block:24px">
+ <div class="wrap note" style="font-size:.88rem" data-i="foot">Based on Tilley, Systems Analysis and Design, Chapter 7: Development Strategies. Scenarios, figures and vendor scores are illustrative teaching data, not actual UKM or company information.</div>
+</footer>
+<div class="sr" aria-live="assertive" id="announce"></div>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TXT={
+en:{skip:"Skip to main content",brand:"Development Strategies Lab",navlbl:"Sections",nLearn:"Learn",nTerms:"Key terms",kTitle:"Key terms: the chapter’s vocabulary",kHow:"How to use: search or filter by topic. In List view, read each term in English and BM and press “I know this” when you can explain it. In Flashcards view, try to recall the meaning, then flip the card (Space) and use the arrow keys to move. Test yourself with the Key terms quiz in Practise.",kSearch:"Search terms",kView:"View",vList:"List",vCards:"Flashcards",kCount:"{a} of {b} terms known",know:"I know this",known:"Known ✓",flip:"Show meaning",flipBack:"Show term",still:"Still learning",prev:"Previous",nextC:"Next",cardOf:"Card {a} of {b}",noTerm:"No terms match your search.",tapFlip:"Tap or press Space to flip",kQuiz:"Key terms quiz (10 questions)",termQ:"Which key term matches this description?",stK:"Key terms known",nx6:"Learn the 47 key terms with flashcards.",termsSay:"Key terms section. There are forty-seven key terms. Search or filter them, read each one in English and Malay, and press I know this when you can explain it. Switch to Flashcards to test your memory.",nSim:"Simulate",nPrac:"Practise",nProg:"My progress",aTitle:"Accessibility",aSize:"Text size",aContrast:"High contrast",aFont:"Easy-to-read font",aMotion:"Reduce motion",aAuto:"Read quiz questions & feedback aloud",aRate:"Voice speed",aNote:"Keyboard: Tab to move, Enter or Space to choose. All settings are remembered on this device.",close:"Close",eyebrow:"Systems Analysis and Design · Chapter 7",hTitle:"Choose how to build a system — and prove it with numbers",hLead:"Learn the strategies, try them in three simulations, test yourself, and watch your progress grow. Work at your own pace; your progress is saved as you go.",s1t:"Learn",s1d:"open the 6 topic cards and the 47 key terms. Read or listen, then mark what you understand.",s2t:"Simulate",s2d:"move the sliders and watch the decision change. Complete each challenge.",s3t:"Practise",s3d:"answer 12 quick questions. You get instant feedback and an explanation.",s4t:"Track",s4d:"see your scores, strong and weak topics, and badges earned.",start:"Start learning",cont:"Continue where I left off",listenGuide:"Listen to the guide",listen:"Listen",stop:"Stop",savLocal:"Progress saved on this device",savCloud:"Progress saved to your account",savBoth:"Saving…",lTitle:"Learn: six key ideas",lHow:"How to use: tap a card to open it. Read the key points and the Malaysian example, or press Listen. When you understand it, press “Mark as learned”. Your Learn bar fills up.",mark:"Mark as learned",marked:"Learned ✓",example:"Example",sTitle:"Simulate: make the decision yourself",sHow:"How to use: pick a simulation tab. Try a ready-made scenario first, then change the sliders and watch the result update instantly. Each simulation has one gold challenge — complete it to earn progress.",sim1:"Make or buy?",sim2:"Cost-benefit calculator",sim3:"Vendor evaluation",mobH:"Describe the organisation",mobP:"Rate each factor from 1 (low) to 5 (high).",mobR:"Which strategy fits best?",chal:"Challenge",mobC:"Find a setting where “Customise a package” becomes the best fit. Hint: think “partly unique”.",cbaH:"Enter the project figures (RM)",cbaPre:"Lecture example: RM50,000 app",inv:"Initial investment (Year 0)",year:"Year",rate:"Discount rate",pb:"Payback period",cbaC:"Move the discount rate until NPV is almost zero (between −RM500 and +RM500). That rate is the project’s break-even return.",cbaNote:"Formulas: Payback = years until cumulative cash flow ≥ 0. ROI = (total net benefits − investment) ÷ investment. NPV = Σ benefit ÷ (1 + r)ⁿ − investment. Yearly figures are net of operating costs. Illustrative teaching data.",venH:"Set how important each criterion is",venP:"Weights are turned into percentages automatically. Vendor scores (1–10) stay the same.",wEq:"Equal (unweighted)",wSec:"Security first",wBud:"Budget first",venR:"Learning management system: three vendors",venC:"Vendor C never wins on equal weights. Change the weights so Vendor C wins.",venNote:"Vendors and scores are illustrative. Method follows Textbook Figure 7-15 (unweighted vs. weighted evaluation models).",pTitle:"Practise: check your understanding",pHow:"How to use: choose “All topics” for the full 12-question quiz (this counts towards your best score), or pick one topic to revise. Choose an answer — or press keys 1–4. Read the explanation, then press Next.",qSet:"Quiz settings",qTopicL:"Topic",qStart:"Start quiz",qRestart:"Try again",allTopics:"All topics (12 questions)",qOf:"Question {a} of {b}",score:"Score",correct:"Correct!",wrong:"Not quite.",answerIs:"The answer is",next:"Next question",finish:"See my result",qDone:"Quiz complete",qIntro:"Ready when you are. Choose a topic on the right and press Start quiz.",bestIs:"Your best full-quiz score: {s}",noBest:"No full quiz yet.",review:"Revise these topics:",great:"Excellent work — you can explain these ideas.",good:"Good progress. Review the topics you missed and try again.",low:"Keep going. Re-read the Learn cards for the topics below, then retry.",gTitle:"My progress",gHow:"How it is calculated: Learn 30% (6 topics and 47 key terms) + Simulate 30% (explore 3 simulations and complete 3 challenges) + Practise 40% (your best full-quiz score).",overall:"Overall progress",stL:"Topics learned",stS:"Simulations",stQ:"Best quiz score",topicAcc:"Accuracy by topic",badgesH:"Badges",histH:"Recent quiz attempts",noHist:"No attempts yet — try the quiz above.",reset:"Reset my progress",resetQ:"Delete all your progress? This cannot be undone.",yes:"Yes, reset",cancel:"Cancel",nextL:"Next step",nx1:"Open a Learn card and mark it as learned.",nx2:"Try the simulations and complete the gold challenges.",nx3:"Take the full quiz (All topics).",nx4:"Aim for 80% or more in the full quiz.",nx5:"All done! Help a friend or revise your weakest topic.",go:"Go",foot:"Based on Tilley, Systems Analysis and Design, Chapter 7: Development Strategies. Scenarios, figures and vendor scores are illustrative teaching data, not actual UKM or company information.",years:"years",never:"Not within 4 years",best:"Best fit",why:"Why",yrs:"yrs",done:"Challenge complete! ★",mapLbl:"Learning path: Learn {l}%, Simulate {s}%, Practise {p}%. Overall {o}%.",untried:"not tried",vend:"Vendor",total:"Total",weight:"Weight",winner:"Winner",unw:"Unweighted total",wtd:"Weighted total",
+guide:"Welcome to the Development Strategies Lab. Follow four steps. One, Learn: open each topic card and the key terms, and mark what you understand. Two, Simulate: use the sliders in three simulations and complete each gold challenge. Three, Practise: take the twelve-question quiz and read the explanations. Four, Track: check My progress to see your scores and badges. You can change language, theme, text size and voice in the toolbar at the top.",
+learnSay:"Learn section. There are six topic cards. Open a card, read or listen to it, then press Mark as learned.",
+simSay:"Simulate section. Choose one of three simulations: make or buy, cost-benefit calculator, and vendor evaluation. Try a ready-made scenario, then move the sliders. Complete the gold challenge in each.",
+pracSay:"Practise section. Choose All topics for the full quiz, or one topic to revise, then press Start quiz. Use keys one to four to answer.",
+progSay:"My progress. Your overall score combines Learn thirty percent, Simulate thirty percent, and Practise forty percent."},
+ms:{skip:"Langkau ke kandungan utama",brand:"Makmal Strategi Pembangunan",navlbl:"Bahagian",nLearn:"Belajar",nTerms:"Istilah utama",kTitle:"Istilah utama: perbendaharaan kata bab ini",kHow:"Cara guna: cari atau tapis mengikut topik. Dalam paparan Senarai, baca setiap istilah dalam bahasa Inggeris dan BM, kemudian tekan “Saya tahu” apabila anda boleh menerangkannya. Dalam paparan Kad imbas, cuba ingat maksudnya, kemudian terbalikkan kad (Space) dan gunakan kekunci anak panah untuk bergerak. Uji diri dengan Kuiz istilah utama dalam Latihan.",kSearch:"Cari istilah",kView:"Paparan",vList:"Senarai",vCards:"Kad imbas",kCount:"{a} daripada {b} istilah dikuasai",know:"Saya tahu",known:"Dikuasai ✓",flip:"Tunjuk maksud",flipBack:"Tunjuk istilah",still:"Masih belajar",prev:"Sebelum",nextC:"Seterusnya",cardOf:"Kad {a} daripada {b}",noTerm:"Tiada istilah yang sepadan dengan carian anda.",tapFlip:"Tekan atau guna Space untuk terbalikkan",kQuiz:"Kuiz istilah utama (10 soalan)",termQ:"Istilah utama manakah yang sepadan dengan huraian ini?",stK:"Istilah dikuasai",nx6:"Kuasai 47 istilah utama dengan kad imbas.",termsSay:"Bahagian Istilah utama. Terdapat empat puluh tujuh istilah utama. Cari atau tapis, baca setiap istilah dalam bahasa Inggeris dan Melayu, dan tekan Saya tahu apabila anda boleh menerangkannya. Tukar ke Kad imbas untuk menguji ingatan anda.",nSim:"Simulasi",nPrac:"Latihan",nProg:"Kemajuan saya",aTitle:"Kebolehcapaian",aSize:"Saiz teks",aContrast:"Kontras tinggi",aFont:"Fon mudah dibaca",aMotion:"Kurangkan animasi",aAuto:"Bacakan soalan & maklum balas kuiz",aRate:"Kelajuan suara",aNote:"Papan kekunci: Tab untuk bergerak, Enter atau Space untuk memilih. Semua tetapan diingati pada peranti ini.",close:"Tutup",eyebrow:"Analisis dan Reka Bentuk Sistem · Bab 7",hTitle:"Pilih cara membina sistem — dan buktikan dengan angka",hLead:"Fahami strategi, cuba dalam tiga simulasi, uji diri anda dan lihat kemajuan anda meningkat. Belajar mengikut kadar sendiri; kemajuan anda disimpan secara automatik.",s1t:"Belajar",s1d:"buka 6 kad topik dan 47 istilah utama. Baca atau dengar, kemudian tandakan yang anda faham.",s2t:"Simulasi",s2d:"gerakkan peluncur dan lihat keputusan berubah. Selesaikan setiap cabaran.",s3t:"Latihan",s3d:"jawab 12 soalan ringkas. Anda terus mendapat maklum balas dan penerangan.",s4t:"Pantau",s4d:"lihat skor, topik kuat dan lemah, serta lencana yang diperoleh.",start:"Mula belajar",cont:"Sambung dari tempat terakhir",listenGuide:"Dengar panduan",listen:"Dengar",stop:"Henti",savLocal:"Kemajuan disimpan pada peranti ini",savCloud:"Kemajuan disimpan dalam akaun anda",savBoth:"Menyimpan…",lTitle:"Belajar: enam idea utama",lHow:"Cara guna: tekan kad untuk membukanya. Baca isi penting dan contoh Malaysia, atau tekan Dengar. Apabila sudah faham, tekan “Tanda sudah faham”. Bar Belajar anda akan bertambah.",mark:"Tanda sudah faham",marked:"Sudah faham ✓",example:"Contoh",sTitle:"Simulasi: buat keputusan sendiri",sHow:"Cara guna: pilih tab simulasi. Cuba senario sedia ada dahulu, kemudian ubah peluncur dan lihat keputusan berubah serta-merta. Setiap simulasi ada satu cabaran emas — selesaikan untuk menambah kemajuan.",sim1:"Bina atau beli?",sim2:"Kalkulator kos-faedah",sim3:"Penilaian vendor",mobH:"Gambarkan organisasi",mobP:"Nilai setiap faktor dari 1 (rendah) hingga 5 (tinggi).",mobR:"Strategi mana paling sesuai?",chal:"Cabaran",mobC:"Cari tetapan yang menjadikan “Ubah suai pakej” pilihan terbaik. Petunjuk: fikirkan “sebahagiannya unik”.",cbaH:"Masukkan angka projek (RM)",cbaPre:"Contoh kuliah: aplikasi RM50,000",inv:"Pelaburan awal (Tahun 0)",year:"Tahun",rate:"Kadar diskaun",pb:"Tempoh bayar balik",cbaC:"Gerakkan kadar diskaun sehingga NPV hampir sifar (antara −RM500 dan +RM500). Kadar itu ialah pulangan pulang modal projek.",cbaNote:"Formula: Tempoh bayar balik = tahun sehingga aliran tunai kumulatif ≥ 0. ROI = (jumlah faedah bersih − pelaburan) ÷ pelaburan. NPV = Σ faedah ÷ (1 + r)ⁿ − pelaburan. Angka tahunan ialah faedah bersih selepas kos operasi. Data pengajaran ilustrasi.",venH:"Tetapkan kepentingan setiap kriteria",venP:"Pemberat ditukar kepada peratus secara automatik. Skor vendor (1–10) kekal sama.",wEq:"Sama rata (tanpa pemberat)",wSec:"Keselamatan dahulu",wBud:"Bajet dahulu",venR:"Sistem pengurusan pembelajaran: tiga vendor",venC:"Vendor C tidak pernah menang dengan pemberat sama rata. Ubah pemberat supaya Vendor C menang.",venNote:"Vendor dan skor adalah ilustrasi. Kaedah mengikut Rajah 7-15 buku teks (model penilaian tanpa pemberat vs. berpemberat).",pTitle:"Latihan: uji kefahaman anda",pHow:"Cara guna: pilih “Semua topik” untuk kuiz penuh 12 soalan (dikira untuk skor terbaik), atau pilih satu topik untuk ulang kaji. Pilih jawapan — atau tekan kekunci 1–4. Baca penerangan, kemudian tekan Seterusnya.",qSet:"Tetapan kuiz",qTopicL:"Topik",qStart:"Mula kuiz",qRestart:"Cuba lagi",allTopics:"Semua topik (12 soalan)",qOf:"Soalan {a} daripada {b}",score:"Skor",correct:"Betul!",wrong:"Belum tepat.",answerIs:"Jawapannya ialah",next:"Soalan seterusnya",finish:"Lihat keputusan",qDone:"Kuiz selesai",qIntro:"Sedia bila-bila masa. Pilih topik di sebelah kanan dan tekan Mula kuiz.",bestIs:"Skor kuiz penuh terbaik anda: {s}",noBest:"Belum ada kuiz penuh.",review:"Ulang kaji topik ini:",great:"Cemerlang — anda boleh menerangkan idea-idea ini.",good:"Kemajuan baik. Ulang kaji topik yang tersilap dan cuba lagi.",low:"Teruskan usaha. Baca semula kad Belajar untuk topik di bawah, kemudian cuba lagi.",gTitle:"Kemajuan saya",gHow:"Cara pengiraan: Belajar 30% (6 topik dan 47 istilah utama) + Simulasi 30% (terokai 3 simulasi dan selesaikan 3 cabaran) + Latihan 40% (skor kuiz penuh terbaik).",overall:"Kemajuan keseluruhan",stL:"Topik difahami",stS:"Simulasi",stQ:"Skor kuiz terbaik",topicAcc:"Ketepatan mengikut topik",badgesH:"Lencana",histH:"Cubaan kuiz terkini",noHist:"Belum ada cubaan — cuba kuiz di atas.",reset:"Set semula kemajuan",resetQ:"Padam semua kemajuan anda? Tindakan ini tidak boleh dibatalkan.",yes:"Ya, set semula",cancel:"Batal",nextL:"Langkah seterusnya",nx1:"Buka kad Belajar dan tandakan sudah faham.",nx2:"Cuba simulasi dan selesaikan cabaran emas.",nx3:"Ambil kuiz penuh (Semua topik).",nx4:"Sasarkan 80% atau lebih dalam kuiz penuh.",nx5:"Semua selesai! Bantu rakan atau ulang kaji topik paling lemah.",go:"Pergi",foot:"Berdasarkan Tilley, Systems Analysis and Design, Bab 7: Strategi Pembangunan. Senario, angka dan skor vendor ialah data pengajaran ilustrasi, bukan maklumat sebenar UKM atau syarikat.",years:"tahun",never:"Tidak dalam 4 tahun",best:"Paling sesuai",why:"Sebab",yrs:"thn",done:"Cabaran selesai! ★",mapLbl:"Laluan pembelajaran: Belajar {l}%, Simulasi {s}%, Latihan {p}%. Keseluruhan {o}%.",untried:"belum dicuba",vend:"Vendor",total:"Jumlah",weight:"Pemberat",winner:"Pemenang",unw:"Jumlah tanpa pemberat",wtd:"Jumlah berpemberat",
+guide:"Selamat datang ke Makmal Strategi Pembangunan. Ikuti empat langkah. Satu, Belajar: buka setiap kad topik dan istilah utama, dan tandakan yang anda faham. Dua, Simulasi: gunakan peluncur dalam tiga simulasi dan selesaikan setiap cabaran emas. Tiga, Latihan: jawab kuiz dua belas soalan dan baca penerangannya. Empat, Pantau: semak Kemajuan saya untuk melihat skor dan lencana. Anda boleh menukar bahasa, tema, saiz teks dan suara pada bar alat di atas.",
+learnSay:"Bahagian Belajar. Terdapat enam kad topik. Buka kad, baca atau dengar, kemudian tekan Tanda sudah faham.",
+simSay:"Bahagian Simulasi. Pilih satu daripada tiga simulasi: bina atau beli, kalkulator kos-faedah, dan penilaian vendor. Cuba senario sedia ada, kemudian gerakkan peluncur. Selesaikan cabaran emas dalam setiap simulasi.",
+pracSay:"Bahagian Latihan. Pilih Semua topik untuk kuiz penuh, atau satu topik untuk ulang kaji, kemudian tekan Mula kuiz. Gunakan kekunci satu hingga empat untuk menjawab.",
+progSay:"Kemajuan saya. Skor keseluruhan menggabungkan Belajar tiga puluh peratus, Simulasi tiga puluh peratus, dan Latihan empat puluh peratus."}};
+
+const TOPICS={internet:{en:"Internet & SaaS",ms:"Internet & SaaS"},out:{en:"Outsourcing",ms:"Penyumberan luar"},make:{en:"Make or buy",ms:"Bina atau beli"},cba:{en:"Cost-benefit",ms:"Kos-faedah"},acq:{en:"Acquisition",ms:"Perolehan"},design:{en:"Requirements & design",ms:"Keperluan & reka bentuk"}};
+const ICON={internet:'<path d="M7 18a4 4 0 0 1-.6-8 6 6 0 0 1 11.6 1.5A3.5 3.5 0 0 1 17.5 18z"/>',out:'<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/>',make:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',cba:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',acq:'<path d="M9 5h11M9 12h11M9 19h11M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/>',design:'<path d="M3 3h7v7H3zM14 14h7v7h-7zM10 6.5h4a3 3 0 0 1 3 3V14"/>'};
+const MODS=[
+{id:"internet",sec:"§7.3",sum:{en:"The Internet changed how organisations get software: rent it as a service, build it for the web, and run it in the cloud.",ms:"Internet mengubah cara organisasi memperoleh perisian: sewa sebagai perkhidmatan, bina untuk web dan jalankan di awan."},
+pts:{en:["SaaS (Software as a Service): the provider hosts and maintains the application; customers use it over the Internet and pay a fee.","Traditional development runs on company networks; web-based development treats the web as the platform and often needs middleware to reach legacy systems.","Web 2.0 lets users collaborate and share; mobile devices need apps built on new platforms.","Cloud layers: IaaS (servers, storage), PaaS (platforms to build apps), SaaS (ready-to-use apps)."],ms:["SaaS (Perisian sebagai Perkhidmatan): pembekal menempatkan dan menyelenggara aplikasi; pelanggan menggunakannya melalui Internet dan membayar yuran.","Pembangunan tradisional berjalan pada rangkaian syarikat; pembangunan berasaskan web menjadikan web sebagai platform dan selalunya memerlukan middleware untuk berhubung dengan sistem lama (legacy).","Web 2.0 membolehkan pengguna bekerjasama dan berkongsi; peranti mudah alih memerlukan aplikasi yang dibina pada platform baharu.","Lapisan awan: IaaS (pelayan, storan), PaaS (platform untuk membina aplikasi), SaaS (aplikasi sedia guna)."]},
+ex:{en:"Students use Microsoft 365 in a browser — UKM installs nothing. That is SaaS.",ms:"Pelajar menggunakan Microsoft 365 dalam pelayar — UKM tidak memasang apa-apa. Itulah SaaS."}},
+{id:"out",sec:"§7.4",sum:{en:"Outsourcing hands IT development, operation or maintenance to an outside firm for a fee.",ms:"Penyumberan luar menyerahkan pembangunan, operasi atau penyelenggaraan IT kepada firma luar dengan bayaran."},
+pts:{en:["Types: business process outsourcing (BPO), application service provider (ASP), Internet business services (managed hosting), offshore outsourcing.","Fee models: fixed fee, subscription (per user), usage or transaction (per use). Estimate your usage before choosing.","Concerns: data security and confidentiality, licensing and ownership, the provider’s stability, staff job security.","Offshore outsourcing lowers cost but adds risks: control, culture, communication across time zones."],ms:["Jenis: penyumberan luar proses perniagaan (BPO), pembekal perkhidmatan aplikasi (ASP), perkhidmatan perniagaan Internet (pengehosan terurus), penyumberan luar luar pesisir.","Model yuran: yuran tetap, langganan (setiap pengguna), penggunaan atau transaksi (setiap penggunaan). Anggarkan penggunaan sebelum memilih.","Kebimbangan: keselamatan dan kerahsiaan data, pelesenan dan pemilikan, kestabilan pembekal, keselamatan kerja staf.","Penyumberan luar pesisir mengurangkan kos tetapi menambah risiko: kawalan, budaya, komunikasi merentas zon waktu."]},
+ex:{en:"A food-delivery platform charges a restaurant a cut of every order — a transaction fee model.",ms:"Platform penghantaran makanan mengenakan potongan bagi setiap pesanan restoran — model yuran transaksi."}},
+{id:"make",sec:"§7.5",sum:{en:"Inside the organisation, the choice is to develop (make), purchase (buy), customise a package, or build a user application.",ms:"Dalam organisasi, pilihannya ialah membangunkan sendiri (bina), membeli pakej (beli), mengubah suai pakej, atau membina aplikasi pengguna."},
+pts:{en:["Build in-house for unique requirements, fewer process changes, fitting existing systems and technology, building internal skills, unique security needs.","Buy a package for lower cost, faster implementation, proven reliability, fewer developers, vendor upgrades and advice from other users.","Customise when a package almost fits — but expect higher cost and upgrade problems.","Horizontal applications serve many industries (accounting); vertical applications serve one (restaurant POS)."],ms:["Bina sendiri untuk keperluan unik, kurang perubahan proses, sesuai dengan sistem dan teknologi sedia ada, membina kemahiran dalaman, keperluan keselamatan unik.","Beli pakej untuk kos lebih rendah, pelaksanaan lebih cepat, kebolehpercayaan terbukti, kurang pembangun, naik taraf oleh vendor dan nasihat pengguna lain.","Ubah suai apabila pakej hampir sesuai — tetapi jangkakan kos lebih tinggi dan masalah naik taraf.","Aplikasi mendatar digunakan banyak industri (perakaunan); aplikasi menegak untuk satu industri (POS restoran)."]},
+ex:{en:"A bank may buy a proven core banking package but build its mobile app in-house to stand out.",ms:"Bank mungkin membeli pakej perbankan teras yang terbukti tetapi membina aplikasi mudah alihnya sendiri untuk menonjol."}},
+{id:"cba",sec:"§7.7",sum:{en:"Financial tools compare alternatives. Remember: nearly 80% of total cost of ownership comes after purchase.",ms:"Alat kewangan membandingkan alternatif. Ingat: hampir 80% jumlah kos pemilikan berlaku selepas pembelian."},
+pts:{en:["Payback analysis: how long until the system pays for itself.","ROI: (total benefits − total costs) ÷ total costs, as a percentage.","NPV: present value of benefits minus present value of costs. Positive NPV is acceptable.","Checklist: list strategies, identify costs and benefits with timing, plan for growth, include support and licensing, apply the tools, report."],ms:["Analisis tempoh bayar balik: berapa lama sehingga sistem membayar balik kosnya.","ROI: (jumlah faedah − jumlah kos) ÷ jumlah kos, dalam peratus.","NPV: nilai kini faedah tolak nilai kini kos. NPV positif boleh diterima.","Senarai semak: senaraikan strategi, kenal pasti kos dan faedah serta masanya, rancang pertumbuhan, masukkan kos sokongan dan lesen, guna alat, lapor."]},
+ex:{en:"A RM50,000 app with RM18k–22k yearly net benefits pays back in about 2.6 years; NPV at 8% ≈ RM15,978.",ms:"Aplikasi RM50,000 dengan faedah bersih RM18k–22k setahun membayar balik dalam kira-kira 2.6 tahun; NPV pada 8% ≈ RM15,978."}},
+{id:"acq",sec:"§7.8",sum:{en:"Software acquisition follows six steps, from requirements to implementation.",ms:"Perolehan perisian mengikut enam langkah, dari keperluan hingga pelaksanaan."},
+pts:{en:["Steps: evaluate requirements → identify vendors → evaluate alternatives → cost-benefit analysis → prepare recommendation → implement.","RFP (request for proposal): you don’t yet know the product; vendors propose solutions.","RFQ (request for quotation): you know the product; you only need prices.","Evaluate with existing users, application testing and benchmarks. A weighted evaluation model reflects what matters most."],ms:["Langkah: nilai keperluan → kenal pasti vendor → nilai alternatif → analisis kos-faedah → sediakan cadangan → laksana.","RFP (permintaan cadangan): anda belum tahu produknya; vendor mencadangkan penyelesaian.","RFQ (permintaan sebut harga): anda tahu produknya; anda hanya perlukan harga.","Nilai melalui pengguna sedia ada, ujian aplikasi dan penanda aras. Model penilaian berpemberat mencerminkan perkara paling penting."]},
+ex:{en:"A university buying an LMS weights security heavily because it holds student data and exam marks.",ms:"Universiti yang membeli LMS memberi pemberat tinggi kepada keselamatan kerana ia menyimpan data pelajar dan markah peperiksaan."}},
+{id:"design",sec:"§7.9–7.10",sum:{en:"The analysis phase ends with the System Requirements Document, a management decision, and the move to design.",ms:"Fasa analisis berakhir dengan Dokumen Keperluan Sistem, keputusan pengurusan, dan peralihan ke reka bentuk."},
+pts:{en:["The System Requirements Document lists requirements, alternatives and a recommendation. It works like a contract.","Management chooses: outsource, build in-house, buy or customise, do more analysis, or stop.","Logical design = WHAT the system must do, without technology.","Physical design = HOW it will be built: screens, data files, report formats — like a building’s blueprint."],ms:["Dokumen Keperluan Sistem menyenaraikan keperluan, alternatif dan cadangan. Ia berfungsi seperti kontrak.","Pengurusan memilih: sumber luar, bina sendiri, beli atau ubah suai, analisis tambahan, atau hentikan.","Reka bentuk logikal = APA yang mesti dilakukan sistem, tanpa teknologi.","Reka bentuk fizikal = BAGAIMANA ia dibina: skrin, fail data, format laporan — seperti pelan bangunan."]},
+ex:{en:"Logical: “record attendance for each class”. Physical: “students scan a QR code; data saved in an ATTENDANCE table”.",ms:"Logikal: “rekod kehadiran setiap kelas”. Fizikal: “pelajar mengimbas kod QR; data disimpan dalam jadual ATTENDANCE”."}}];
+
+const Q=[
+{t:"internet",q:{en:"UKM students open Microsoft 365 in a browser. UKM installs nothing and maintains no servers. Which model is this?",ms:"Pelajar UKM membuka Microsoft 365 dalam pelayar. UKM tidak memasang apa-apa dan tidak menyelenggara pelayan. Model apakah ini?"},o:{en:["SaaS","IaaS","Traditional licence","Middleware"],ms:["SaaS","IaaS","Lesen tradisional","Middleware"]},a:0,e:{en:"The provider hosts and maintains the application, and users reach it over the Internet — that is Software as a Service.",ms:"Pembekal menempatkan dan menyelenggara aplikasi, dan pengguna mencapainya melalui Internet — itulah Perisian sebagai Perkhidmatan."}},
+{t:"internet",q:{en:"A new web portal must exchange data with a 20-year-old student records system. What extra software layer is usually needed?",ms:"Portal web baharu perlu bertukar data dengan sistem rekod pelajar berusia 20 tahun. Lapisan perisian tambahan apakah yang biasanya diperlukan?"},o:{en:["Middleware","A benchmark","An RFQ","A report generator"],ms:["Middleware","Penanda aras","RFQ","Penjana laporan"]},a:0,e:{en:"Web-based software usually needs middleware to communicate with existing software and legacy systems.",ms:"Perisian berasaskan web biasanya memerlukan middleware untuk berhubung dengan perisian sedia ada dan sistem lama."}},
+{t:"out",q:{en:"A provider charges a faculty according to the number of staff accounts. Which fee model is this?",ms:"Pembekal mengenakan caj kepada fakulti mengikut bilangan akaun staf. Model yuran apakah ini?"},o:{en:["Fixed fee","Subscription","Transaction","Licence purchase"],ms:["Yuran tetap","Langganan","Transaksi","Pembelian lesen"]},a:1,e:{en:"A subscription model has a variable fee based on the number of users or workstations.",ms:"Model langganan mempunyai yuran berubah berdasarkan bilangan pengguna atau stesen kerja."}},
+{t:"out",q:{en:"Which is a concern that is special to offshore outsourcing?",ms:"Antara berikut, yang manakah kebimbangan khusus penyumberan luar luar pesisir?"},o:{en:["Communication and cultural differences across countries","Free upgrades from the vendor","No need for a contract","Lower security risk"],ms:["Perbezaan komunikasi dan budaya merentas negara","Naik taraf percuma daripada vendor","Tidak perlu kontrak","Risiko keselamatan lebih rendah"]},a:0,e:{en:"Offshore outsourcing adds unique concerns: project control, security, different cultures and communication with teams far away.",ms:"Penyumberan luar pesisir menambah kebimbangan unik: kawalan projek, keselamatan, budaya berbeza dan komunikasi dengan pasukan yang jauh."}},
+{t:"make",q:{en:"An accounting package used by hospitals, banks and restaurants alike is an example of a…",ms:"Pakej perakaunan yang digunakan oleh hospital, bank dan restoran ialah contoh…"},o:{en:["Vertical application","Horizontal application","User application","Legacy system"],ms:["Aplikasi menegak","Aplikasi mendatar","Aplikasi pengguna","Sistem lama"]},a:1,e:{en:"A horizontal application can be used by many different types of organisation.",ms:"Aplikasi mendatar boleh digunakan oleh pelbagai jenis organisasi."}},
+{t:"make",q:{en:"What is the strongest reason to develop software in-house?",ms:"Apakah sebab paling kukuh untuk membangunkan perisian sendiri?"},o:{en:["No package meets the unique business requirements","It is always cheaper","It is always faster","The vendor provides upgrades"],ms:["Tiada pakej memenuhi keperluan perniagaan yang unik","Ia sentiasa lebih murah","Ia sentiasa lebih cepat","Vendor menyediakan naik taraf"]},a:0,e:{en:"In-house development is chosen mainly when no commercial package can satisfy unique requirements. Buying is usually cheaper and faster.",ms:"Pembangunan sendiri dipilih terutamanya apabila tiada pakej komersial memenuhi keperluan unik. Membeli biasanya lebih murah dan cepat."}},
+{t:"cba",q:{en:"A system costs RM40,000 and returns RM10,000 net every year. What is the payback period?",ms:"Sistem berharga RM40,000 dan memberi pulangan bersih RM10,000 setiap tahun. Berapakah tempoh bayar balik?"},o:{en:["2.5 years","4 years","10 years","40 years"],ms:["2.5 tahun","4 tahun","10 tahun","40 tahun"]},a:1,e:{en:"40,000 ÷ 10,000 = 4 years. Simple division works only when yearly benefits are equal.",ms:"40,000 ÷ 10,000 = 4 tahun. Pembahagian mudah hanya sah apabila faedah tahunan sama."}},
+{t:"cba",q:{en:"Which tool adjusts costs and benefits for the time value of money?",ms:"Alat manakah yang melaraskan kos dan faedah mengikut nilai masa wang?"},o:{en:["Payback analysis","ROI","NPV","Benchmarking"],ms:["Analisis bayar balik","ROI","NPV","Penanda aras"]},a:2,e:{en:"Net present value discounts future cash flows to today’s value.",ms:"Nilai kini bersih mendiskaunkan aliran tunai masa depan kepada nilai hari ini."}},
+{t:"acq",q:{en:"UKM knows exactly which product it wants and only needs prices from suppliers. It should send…",ms:"UKM tahu produk yang dikehendaki dan hanya perlukan harga daripada pembekal. Ia patut menghantar…"},o:{en:["An RFP","An RFQ","A System Requirements Document","A maintenance agreement"],ms:["RFP","RFQ","Dokumen Keperluan Sistem","Perjanjian penyelenggaraan"]},a:1,e:{en:"A request for quotation is used when the product is already known and only price quotations are needed.",ms:"Permintaan sebut harga digunakan apabila produk sudah diketahui dan hanya sebut harga diperlukan."}},
+{t:"acq",q:{en:"Why can a weighted evaluation model pick a different vendor from an unweighted one?",ms:"Mengapa model penilaian berpemberat boleh memilih vendor berbeza daripada model tanpa pemberat?"},o:{en:["Criteria have different importance","Vendors change their scores","Weights add new vendors","It ignores price"],ms:["Kriteria mempunyai kepentingan berbeza","Vendor menukar skor mereka","Pemberat menambah vendor baharu","Ia mengabaikan harga"]},a:0,e:{en:"Weights reflect how important each criterion is, so a vendor strong on the most important criteria can overtake the highest raw score.",ms:"Pemberat mencerminkan kepentingan setiap kriteria, jadi vendor yang kuat pada kriteria paling penting boleh mengatasi skor mentah tertinggi."}},
+{t:"design",q:{en:"“The system must record attendance for each class session.” This statement belongs to…",ms:"“Sistem mesti merekod kehadiran bagi setiap sesi kelas.” Pernyataan ini tergolong dalam…"},o:{en:["Logical design","Physical design","Benchmarking","Outsourcing"],ms:["Reka bentuk logikal","Reka bentuk fizikal","Penanda aras","Penyumberan luar"]},a:0,e:{en:"It says WHAT must happen, not HOW — so it is logical design.",ms:"Ia menyatakan APA yang mesti berlaku, bukan BAGAIMANA — jadi ia reka bentuk logikal."}},
+{t:"design",q:{en:"Which document works like a contract stating what developers must deliver to users?",ms:"Dokumen manakah berfungsi seperti kontrak yang menyatakan apa yang mesti diserahkan pembangun kepada pengguna?"},o:{en:["Software licence","System Requirements Document","RFQ","Maintenance agreement"],ms:["Lesen perisian","Dokumen Keperluan Sistem","RFQ","Perjanjian penyelenggaraan"]},a:1,e:{en:"The System Requirements Document is like a contract and the baseline for measuring the finished system.",ms:"Dokumen Keperluan Sistem seperti kontrak dan menjadi asas untuk mengukur sistem siap."}}];
+
+const TERMS=[
+["asp","out","Application service provider (ASP)","Pembekal perkhidmatan aplikasi (ASP)","A firm that rents customers a working software application, charging a usage or subscription fee instead of selling a licence.","Firma yang menyewakan aplikasi perisian yang sedia beroperasi kepada pelanggan dengan mengenakan yuran penggunaan atau langganan, bukan menjual lesen."],
+["benchmark","acq","Benchmark","Penanda aras","A test that measures how long a software package takes to process a set number of transactions; used to compare products.","Ujian yang mengukur masa yang diambil oleh pakej perisian untuk memproses sejumlah transaksi tertentu; digunakan untuk membandingkan produk."],
+["build","make","Build or buy","Bina atau beli","Another name for the make-or-buy decision: develop the software in-house or purchase it.","Nama lain bagi keputusan bina-atau-beli: membangunkan perisian sendiri atau membelinya."],
+["bpo","out","Business process outsourcing (BPO)","Penyumberan luar proses perniagaan (BPO)","Handing a basic business process, such as payroll or billing, to an outside firm.","Menyerahkan proses perniagaan asas, seperti gaji atau pengebilan, kepada firma luar."],
+["cloud","internet","Cloud computing","Pengkomputeran awan","Using applications, data and computing resources over the Internet on demand, instead of on a local computer. The name comes from the cloud symbol for the Internet.","Menggunakan aplikasi, data dan sumber pengkomputeran melalui Internet mengikut keperluan, bukan pada komputer setempat. Namanya berasal daripada simbol awan bagi Internet."],
+["evalteam","acq","Evaluation and selection team","Pasukan penilaian dan pemilihan","A group of systems analysts and users who choose hardware and software together, so that important factors are not missed.","Kumpulan penganalisis sistem dan pengguna yang memilih perkakasan dan perisian bersama-sama, supaya faktor penting tidak terlepas pandang."],
+["evalmodel","acq","Evaluation model","Model penilaian","A common yardstick for scoring and comparing vendors; it can be unweighted or weighted.","Kayu ukur yang sama untuk memberi skor dan membandingkan vendor; boleh tanpa pemberat atau berpemberat."],
+["fixedfee","out","Fixed fee model","Model yuran tetap","A service fee set in advance for an agreed level of service and user support.","Yuran perkhidmatan yang ditetapkan lebih awal untuk tahap perkhidmatan dan sokongan pengguna yang dipersetujui."],
+["forum","acq","Forum","Forum","An online discussion space where people exchange ideas and support on a topic — a useful source of vendor information and user experiences.","Ruang perbincangan dalam talian untuk bertukar idea dan sokongan tentang sesuatu topik — sumber berguna tentang vendor dan pengalaman pengguna."],
+["global","out","Global outsourcing","Penyumberan luar global","Another name for offshore outsourcing: moving IT development, support or operations to another country.","Nama lain bagi penyumberan luar pesisir: memindahkan pembangunan, sokongan atau operasi IT ke negara lain."],
+["horizontal","make","Horizontal application","Aplikasi mendatar","A software package that many different types of organisation can use, such as accounting or payroll software.","Pakej perisian yang boleh digunakan oleh pelbagai jenis organisasi, seperti perisian perakaunan atau gaji."],
+["inhouse","make","In-house software","Perisian dalaman","Software that the organisation's own IT department designs and develops (the “make” option).","Perisian yang direka bentuk dan dibangunkan oleh jabatan IT organisasi sendiri (pilihan “bina”)."],
+["ic","make","Information center (IC)","Pusat maklumat (IC)","A unit in the IT department that supports users with training, answers and troubleshooting. Also called a service desk or help desk.","Unit dalam jabatan IT yang menyokong pengguna melalui latihan, jawapan dan penyelesaian masalah. Juga dipanggil meja perkhidmatan atau meja bantuan."],
+["ibs","out","Internet business services (IBS)","Perkhidmatan perniagaan Internet (IBS)","Web-based services from an outside firm that support transactions such as order processing, billing and customer relationship management.","Perkhidmatan berasaskan web daripada firma luar yang menyokong transaksi seperti pemprosesan pesanan, pengebilan dan pengurusan hubungan pelanggan."],
+["logical","design","Logical design","Reka bentuk logikal","A description of WHAT the system must do — its functions, features and how its parts relate — without saying how it will be built.","Huraian tentang APA yang mesti dilakukan sistem — fungsi, ciri dan hubungan antara komponennya — tanpa menyatakan cara ia dibina."],
+["maint","acq","Maintenance agreement","Perjanjian penyelenggaraan","A contract stating when and how users can get the vendor's help with problems or questions, and what it costs.","Kontrak yang menyatakan bila dan bagaimana pengguna boleh mendapat bantuan vendor bagi masalah atau soalan, serta kosnya."],
+["makebuy","make","Make or buy","Bina atau beli","The decision between developing software in-house and purchasing a software package.","Keputusan antara membangunkan perisian sendiri dan membeli pakej perisian."],
+["managed","out","Managed hosting","Pengehosan terurus","Another name for Internet business services: the outside firm (the host) runs the system operations.","Nama lain bagi perkhidmatan perniagaan Internet: firma luar (hos) mengendalikan operasi sistem."],
+["middleware","internet","Middleware","Middleware (perisian perantara)","Software that connects different applications so they can communicate and exchange data — for example, linking a web server to an older database.","Perisian yang menghubungkan aplikasi berbeza supaya boleh berkomunikasi dan bertukar data — contohnya, menghubungkan pelayan web dengan pangkalan data lama."],
+["mobile","internet","Mobile device","Peranti mudah alih","A smartphone, tablet or similar device that connects to networks wirelessly and is not fixed to a desk.","Telefon pintar, tablet atau peranti seumpamanya yang bersambung ke rangkaian tanpa wayar dan tidak terikat pada meja."],
+["npv","cba","Net present value (NPV)","Nilai kini bersih (NPV)","The total value of the benefits minus the total value of the costs, after adjusting both for when they occur (discounting).","Jumlah nilai faedah tolak jumlah nilai kos, selepas kedua-duanya diselaraskan mengikut masa ia berlaku (pendiskaunan)."],
+["newsgroup","acq","Newsgroup","Kumpulan berita (newsgroup)","An online discussion board on a topic — the electronic version of a notice board. Also called a forum.","Papan perbincangan dalam talian tentang sesuatu topik — versi elektronik papan kenyataan. Juga dipanggil forum."],
+["offshore","out","Offshore outsourcing","Penyumberan luar pesisir","Shifting IT development, support and operations to other countries, mainly to lower costs.","Memindahkan pembangunan, sokongan dan operasi IT ke negara lain, terutamanya untuk mengurangkan kos."],
+["outsourcing","out","Outsourcing","Penyumberan luar","Transferring information systems development, operation or maintenance to an outside firm for a fee, short-term or long-term.","Memindahkan pembangunan, operasi atau penyelenggaraan sistem maklumat kepada firma luar dengan bayaran, sama ada jangka pendek atau panjang."],
+["payback","cba","Payback analysis","Analisis tempoh bayar balik","Working out how long a system takes to pay for itself through lower costs and higher benefits.","Mengira berapa lama sistem mengambil masa untuk membayar balik kosnya melalui kos yang lebih rendah dan faedah yang lebih tinggi."],
+["physical","design","Physical design","Reka bentuk fizikal","The plan for HOW the system will actually be built: screens, data files, processing steps and report formats.","Pelan tentang BAGAIMANA sistem sebenarnya dibina: skrin, fail data, langkah pemprosesan dan format laporan."],
+["reportgen","make","Report generator","Penjana laporan","A tool that lets users design formatted reports quickly, often without a programmer. Also called a report writer.","Alat yang membolehkan pengguna mereka bentuk laporan berformat dengan cepat, selalunya tanpa pengaturcara. Juga dipanggil penulis laporan."],
+["rfp","acq","Request for proposal (RFP)","Permintaan cadangan (RFP)","A document sent to possible vendors listing the features and specifications needed, before a specific product has been chosen.","Dokumen yang dihantar kepada bakal vendor yang menyenaraikan ciri dan spesifikasi diperlukan, sebelum produk tertentu dipilih."],
+["rfq","acq","Request for quotation (RFQ)","Permintaan sebut harga (RFQ)","A request for a price quotation or bid on a specific product or service that has already been chosen.","Permintaan sebut harga atau bidaan bagi produk atau perkhidmatan tertentu yang telah dipilih."],
+["roi","cba","Return on investment (ROI)","Pulangan pelaburan (ROI)","A percentage that compares a project's total net benefits with its total costs: ROI = (total benefits − total costs) ÷ total costs.","Peratusan yang membandingkan jumlah faedah bersih projek dengan jumlah kosnya: ROI = (jumlah faedah − jumlah kos) ÷ jumlah kos."],
+["screengen","make","Screen generator","Penjana skrin","An interactive tool for designing screens and data-entry forms. Also called a form painter.","Alat interaktif untuk mereka bentuk skrin dan borang kemasukan data. Juga dipanggil pelukis borang."],
+["servicedesk","make","Service desk","Meja perkhidmatan","A central team of IT staff that gives users the support they need to do their jobs. Also called a help desk.","Pasukan pusat staf IT yang memberi pengguna sokongan untuk melaksanakan kerja mereka. Juga dipanggil meja bantuan."],
+["soa","internet","Service-oriented architecture (SOA)","Seni bina berorientasikan perkhidmatan (SOA)","A style of building systems from reusable services that offer business functions through well-defined interfaces.","Gaya membina sistem daripada perkhidmatan boleh guna semula yang menawarkan fungsi perniagaan melalui antara muka yang jelas."],
+["provider","out","Service provider","Pembekal perkhidmatan","A firm that offers outsourcing solutions, such as an application service provider or an Internet business services firm.","Firma yang menawarkan penyelesaian penyumberan luar, seperti pembekal perkhidmatan aplikasi atau firma perkhidmatan perniagaan Internet."],
+["saas","internet","Software as a Service (SaaS)","Perisian sebagai Perkhidmatan (SaaS)","Software delivered on demand over a network as a service, instead of being installed on the customer's own computers.","Perisian yang disampaikan mengikut keperluan melalui rangkaian sebagai perkhidmatan, bukan dipasang pada komputer pelanggan sendiri."],
+["license","acq","Software license","Lesen perisian","A legal agreement giving the right to use software under set terms — for example on one computer, a network or a whole site.","Perjanjian undang-undang yang memberi hak menggunakan perisian mengikut syarat tertentu — contohnya pada satu komputer, satu rangkaian atau seluruh tapak."],
+["package","make","Software package","Pakej perisian","Commercially produced software that is bought or leased from another firm.","Perisian keluaran komersial yang dibeli atau dipajak daripada firma lain."],
+["srs","design","Software requirements specification","Spesifikasi keperluan perisian","The end product of systems analysis: the new system's requirements, the alternatives considered and a recommendation. Also called the system requirements document.","Hasil akhir analisis sistem: keperluan sistem baharu, alternatif yang dipertimbangkan dan cadangan. Juga dipanggil dokumen keperluan sistem."],
+["vendor","make","Software vendor","Vendor perisian","A company that develops software for sale.","Syarikat yang membangunkan perisian untuk dijual."],
+["subscription","out","Subscription model","Model langganan","A fee that varies with the number of users or workstations that can use the application.","Yuran yang berubah mengikut bilangan pengguna atau stesen kerja yang boleh menggunakan aplikasi."],
+["transaction","out","Transaction model","Model transaksi","A fee that varies with the volume of transactions or operations the application performs. Also called a usage model.","Yuran yang berubah mengikut jumlah transaksi atau operasi yang dilakukan oleh aplikasi. Juga dipanggil model penggunaan."],
+["usage","out","Usage model","Model penggunaan","Another name for the transaction model: you pay according to how much the application is used.","Nama lain bagi model transaksi: anda membayar mengikut kadar penggunaan aplikasi."],
+["userapp","make","User application","Aplikasi pengguna","Standard business software, such as Microsoft Office, set up in a particular way to make users more productive.","Perisian perniagaan standard, seperti Microsoft Office, yang dikonfigurasi dengan cara tertentu untuk meningkatkan produktiviti pengguna."],
+["ui","make","User interface","Antara muka pengguna","The screens, commands, controls and features that let users interact with an application.","Skrin, arahan, kawalan dan ciri yang membolehkan pengguna berinteraksi dengan aplikasi."],
+["var","make","Value-added reseller (VAR)","Penjual semula nilai tambah (VAR)","A firm that adds custom features to a commercial package and configures it for a particular industry.","Firma yang menambah ciri khusus pada pakej komersial dan mengkonfigurasinya untuk industri tertentu."],
+["vertical","make","Vertical application","Aplikasi menegak","A software package built for the needs of one type of business, such as a restaurant point-of-sale (POS) system.","Pakej perisian yang dibina untuk keperluan satu jenis perniagaan, seperti sistem jualan (POS) restoran."],
+["web2","internet","Web 2.0","Web 2.0","The second generation of the web, where people collaborate, interact and share through always-available applications such as wikis, blogs and social networks.","Generasi kedua web, di mana orang ramai bekerjasama, berinteraksi dan berkongsi melalui aplikasi yang sentiasa tersedia seperti wiki, blog dan rangkaian sosial."]
+].map(([id,t,en,ms,den,dms])=>({id,t,n:{en,ms},d:{en:den,ms:dms}}));
+const SYN=[["global","offshore"],["build","makebuy"],["usage","transaction"],["forum","newsgroup"],["ic","servicedesk"],["managed","ibs"],["asp","saas"]];
+const synOf=id=>{const g=SYN.find(s=>s.includes(id));return g||[id]};
+
+/* ---------- state & storage ---------- */
+const LS="dsl-ch7-v1",PK="dsl-ch7-prefs";
+const blank=()=>({learned:{},terms:{},sims:{mob:{x:0,c:0},cba:{x:0,c:0},ven:{x:0,c:0}},quiz:{best:null,attempts:[],topic:{}},updatedAt:0});
+let S=blank(),P={lang:"en",theme:"",fs:100,contrast:false,readable:false,motion:false,autoRead:false,rate:1,voice:false};
+try{const v=JSON.parse(localStorage.getItem(LS));if(v)S=Object.assign(blank(),v)}catch(e){}
+try{const v=JSON.parse(localStorage.getItem(PK));if(v)Object.assign(P,v)}catch(e){}
+P.lang="en";try{const sl=sessionStorage.getItem("dsl-lang");if(sl==="ms"||sl==="en")P.lang=sl}catch(e){}
+let cloud=null,saveT=null,saving=false,dirty=false;
+const savePrefs=()=>{try{localStorage.setItem(PK,JSON.stringify(P))}catch(e){}};
+function save(){S.updatedAt=Date.now();try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(pushCloud,900);renderAll()}
+async function pushCloud(){if(!cloud)return;if(saving){dirty=true;return}saving=true;setSaved("b");try{await cloud.set(JSON.parse(JSON.stringify(S)));setSaved("c")}catch(e){cloud=null;setSaved("l")}saving=false;if(dirty){dirty=false;pushCloud()}}
+function setSaved(m){const n=$("#savedNote");n.classList.toggle("ok",m!=="l");n.lastElementChild.textContent=t(m==="c"?"savCloud":m==="b"?"savBoth":"savLocal")}
+(async()=>{try{if(!window.claude)return;const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);if(!db||!user)return;const id=await user.id();if(!id)return;const ref=db.doc("data/users/"+id+"/progress");const snap=await Promise.race([ref.get(),new Promise((_,r)=>setTimeout(()=>r(0),10000))]);cloud=ref;if(snap.exists){const d=snap.data();if(d&&(d.updatedAt||0)>(S.updatedAt||0)){S=Object.assign(blank(),JSON.parse(JSON.stringify(d)));try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}renderAll()}else if((S.updatedAt||0)>(d.updatedAt||0))pushCloud()}else if(S.updatedAt)pushCloud();setSaved("c")}catch(e){cloud=null}})();
+
+/* ---------- i18n ---------- */
+const t=(k,v={})=>(TXT[P.lang][k]??TXT.en[k]??k).replace(/\{(\w)\}/g,(_,x)=>v[x]??"");
+const L=o=>o[P.lang]||o.en;
+function applyLang(){document.documentElement.lang=P.lang==="ms"?"ms":"en";$$("[data-i]").forEach(e=>e.textContent=t(e.dataset.i));$$("[data-ia]").forEach(e=>e.setAttribute("aria-label",t(e.dataset.ia)));$$("[data-ph]").forEach(e=>e.placeholder=t(e.dataset.ph));const b=$("#langBtn");b.textContent=P.lang==="en"?"BM":"EN";b.setAttribute("aria-label",P.lang==="en"?"Tukar ke Bahasa Melayu":"Switch to English");document.title=t("brand");buildMods();buildTerms();buildMob();buildCbaInputs();buildVen();buildTopicSel();renderQuiz();renderAll()}
+
+/* ---------- prefs ---------- */
+function applyPrefs(){const r=document.documentElement;const dk=themeDark();r.classList.toggle("dk",dk);r.style.colorScheme=dk?"dark":"light";r.style.setProperty("--fs",P.fs+"%");r.classList.toggle("hc",!!P.contrast);P.readable?r.dataset.font="readable":delete r.dataset.font;P.motion?r.dataset.motion="reduce":delete r.dataset.motion;$$(".sw").forEach(s=>s.setAttribute("aria-checked",!!P[s.dataset.pref]));$$("#fsSeg button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.fs===P.fs));$$("#rateSeg button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.rate===P.rate));const dark=isDark();$("#themeBtn").setAttribute("aria-label",dark?(P.lang==="ms"?"Tukar ke mod cerah":"Switch to light mode"):(P.lang==="ms"?"Tukar ke mod gelap":"Switch to dark mode"));$("#themeBtn").innerHTML=dark?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>':'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';const vb=$("#voiceBtn");vb.setAttribute("aria-pressed",P.voice);vb.setAttribute("aria-label",P.voice?(P.lang==="ms"?"Suara latar hidup. Matikan":"Voiceover on. Turn off"):(P.lang==="ms"?"Suara latar mati. Hidupkan":"Voiceover off. Turn on"))}
+function themeDark(){if(P.theme==="dark"||P.theme==="light")return P.theme==="dark";const h=document.documentElement.getAttribute("data-theme");if(h==="dark"||h==="light")return h==="dark";return matchMedia("(prefers-color-scheme: dark)").matches}
+const isDark=themeDark;
+$("#themeBtn").onclick=()=>{P.theme=isDark()?"light":"dark";savePrefs();applyPrefs();drawPath();drawCba()};
+$("#langBtn").onclick=()=>{P.lang=P.lang==="en"?"ms":"en";try{sessionStorage.setItem("dsl-lang",P.lang)}catch(e){}savePrefs();stopSpeak();applyLang();applyPrefs();announce(P.lang==="ms"?"Bahasa Melayu dipilih":"English selected")};
+const panel=$("#a11y"),aBtn=$("#a11yBtn");
+const openPanel=o=>{panel.hidden=!o;aBtn.setAttribute("aria-expanded",o);if(o)panel.querySelector("button").focus();else aBtn.focus()};
+aBtn.onclick=()=>openPanel(panel.hidden);$("#a11yClose").onclick=()=>openPanel(false);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!panel.hidden)openPanel(false)});
+$$(".sw").forEach(s=>s.onclick=()=>{P[s.dataset.pref]=!P[s.dataset.pref];savePrefs();applyPrefs()});
+$$("#fsSeg button").forEach(b=>b.onclick=()=>{P.fs=+b.dataset.fs;savePrefs();applyPrefs()});
+$$("#rateSeg button").forEach(b=>b.onclick=()=>{P.rate=+b.dataset.rate;savePrefs();applyPrefs()});
+const announce=m=>{const a=$("#announce");a.textContent="";setTimeout(()=>a.textContent=m,50)};
+
+/* ---------- voiceover ---------- */
+let tts=null,speakingBtn=null;
+(async()=>{try{if(window.claude){tts=await claude.use("tts");if(tts)tts.onState(({state})=>{if(state==="idle")markSpeak(null)})}}catch(e){tts=null}})();
+function markSpeak(btn){if(speakingBtn&&speakingBtn!==btn){speakingBtn.setAttribute("aria-pressed","false");const s=speakingBtn.querySelector("span");if(s)s.textContent=t(speakingBtn.dataset.say==="guide"?"listenGuide":"listen")}speakingBtn=btn;if(btn){btn.setAttribute("aria-pressed","true");const s=btn.querySelector("span");if(s)s.textContent=t("stop")}}
+function stopSpeak(){try{tts&&tts.stop()}catch(e){}try{speechSynthesis.cancel()}catch(e){}markSpeak(null)}
+async function speak(text,btn){stopSpeak();markSpeak(btn||null);const lang=P.lang==="ms"?"ms":"en";
+ if(tts){try{await tts.speak(text.slice(0,2000),{language:lang,rate:P.rate})}catch(e){if(e&&e.code==="not_granted")tts=null;else{markSpeak(null);return}if(!tts)return fallback(text)}markSpeak(null);return}
+ fallback(text)}
+function fallback(text){try{const u=new SpeechSynthesisUtterance(text);u.lang=P.lang==="ms"?"ms-MY":"en-GB";const vs=speechSynthesis.getVoices();const v=vs.find(x=>x.lang.toLowerCase().startsWith(P.lang==="ms"?"ms":"en"))||(P.lang==="ms"&&vs.find(x=>x.lang.startsWith("id")));if(v)u.voice=v;u.rate=P.rate;u.onend=u.onerror=()=>markSpeak(null);speechSynthesis.speak(u)}catch(e){markSpeak(null);announce(P.lang==="ms"?"Suara tidak tersedia pada pelayar ini":"Voice is not available in this browser")}}
+const SAY={guide:"guide",terms:"termsSay",learn:"learnSay",sim:"simSay",prac:"pracSay",prog:"progSay"};
+document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(!b)return;if(b.getAttribute("aria-pressed")==="true"){stopSpeak();return}let txt=t(SAY[b.dataset.say]);if(b.dataset.say==="prog")txt+=" "+progressSpeech();speak(txt,b)});
+$("#voiceBtn").onclick=()=>{P.voice=!P.voice;P.autoRead=P.voice;savePrefs();applyPrefs();if(P.voice)speak(t("guide"));else stopSpeak()};
+const autoSay=txt=>{if(P.autoRead||P.voice)speak(txt)};
+
+/* ---------- Learn ---------- */
+function buildMods(){$("#mods").innerHTML=MODS.map(m=>`<details class="mod${S.learned[m.id]?" done":""}" id="mod-${m.id}"><summary><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${ICON[m.id]}</svg></span><span><span class="sec">${m.sec}</span><h3>${esc(L(TOPICS[m.id]))}</h3></span><span class="tick" aria-label="${S.learned[m.id]?esc(t("marked")):""}">✓</span></summary><div class="body"><p>${esc(L(m.sum))}</p><ul>${L(m.pts).map(p=>`<li>${esc(p)}</li>`).join("")}</ul><p class="ex"><b>${esc(t("example"))}:</b> ${esc(L(m.ex))}</p><div class="modAct"><button class="btn${S.learned[m.id]?" ghost":""}" data-learn="${m.id}" aria-pressed="${!!S.learned[m.id]}">${esc(t(S.learned[m.id]?"marked":"mark"))}</button><button class="say" data-modsay="${m.id}" aria-pressed="false"><span>${esc(t("listen"))}</span></button></div></div></details>`).join("")}
+$("#mods").addEventListener("click",e=>{const b=e.target.closest("[data-learn]");if(b){const id=b.dataset.learn;S.learned[id]=!S.learned[id];const open=$$(".mod[open]").map(d=>d.id);save();buildMods();open.forEach(i=>$("#"+i).open=true);$(`[data-learn="${id}"]`).focus();announce(S.learned[id]?t("marked"):t("mark"));return}
+ const s=e.target.closest("[data-modsay]");if(s){if(s.getAttribute("aria-pressed")==="true"){stopSpeak();return}const m=MODS.find(x=>x.id===s.dataset.modsay);speak([L(TOPICS[m.id]),L(m.sum),...L(m.pts),t("example")+": "+L(m.ex)].join(". "),s)}});
+
+/* ---------- Key terms ---------- */
+let KV="list",KI=0,KF=false;
+const tOther=x=>P.lang==="ms"?x.n.en:x.n.ms;
+function kFiltered(){const q=($("#kSearch").value||"").trim().toLowerCase(),tp=$("#kTopic").value||"all";return TERMS.filter(x=>(tp==="all"||x.t===tp)&&(!q||[x.n.en,x.n.ms,x.d.en,x.d.ms].some(v=>v.toLowerCase().includes(q)))).sort((a,b)=>L(a.n).localeCompare(L(b.n)))}
+function buildTerms(){const cur=$("#kTopic").value||"all";$("#kTopic").innerHTML=`<option value="all">${esc(P.lang==="ms"?"Semua topik":"All topics")}</option>`+Object.keys(TOPICS).map(k=>`<option value="${k}">${esc(L(TOPICS[k]))}</option>`).join("");$("#kTopic").value=cur;renderTerms()}
+function renderTerms(){const list=kFiltered(),known=TERMS.filter(x=>S.terms[x.id]).length;$("#kCount").textContent=t("kCount",{a:known,b:TERMS.length});$("#kMeter").style.width=known/TERMS.length*100+"%";
+ $("#vList").setAttribute("aria-pressed",KV==="list");$("#vCards").setAttribute("aria-pressed",KV==="cards");$("#kList").hidden=KV!=="list";$("#kCards").hidden=KV!=="cards";
+ if(KV==="list"){$("#kList").innerHTML=list.length?list.map(x=>{const k=!!S.terms[x.id];return`<article class="term${k?" known":""}" id="term-${x.id}"><span class="tchip">${esc(L(TOPICS[x.t]))}</span><h3>${esc(L(x.n))}</h3>${tOther(x)!==L(x.n)?`<span class="tother" lang="${P.lang==="ms"?"en":"ms"}">${esc(tOther(x))}</span>`:""}<p>${esc(L(x.d))}</p><div class="modAct"><button class="btn${k?" ghost":""}" data-know="${x.id}" aria-pressed="${k}">${esc(t(k?"known":"know"))}</button><button class="say" data-tsay="${x.id}" aria-pressed="false"><span>${esc(t("listen"))}</span></button></div></article>`}).join(""):`<p class="empty">${esc(t("noTerm"))}</p>`;return}
+ if(!list.length){$("#kCards").innerHTML=`<p class="empty">${esc(t("noTerm"))}</p>`;return}
+ KI=Math.min(KI,list.length-1);const x=list[KI],k=!!S.terms[x.id];
+ $("#kCards").innerHTML=`<p class="note" style="margin-bottom:8px">${esc(t("cardOf",{a:KI+1,b:list.length}))} · ${esc(L(TOPICS[x.t]))}${k?" · "+esc(t("known")):""}</p><button class="fcard${KF?" back":""}" id="fcard" aria-label="${esc(KF?t("flipBack"):t("flip"))}: ${esc(L(x.n))}">${KF?`<span class="def">${esc(L(x.d))}</span>`:`<span><span class="big2">${esc(L(x.n))}</span>${tOther(x)!==L(x.n)?`<span class="tother" style="display:block;margin-top:10px;color:var(--mut);font-style:italic">${esc(tOther(x))}</span>`:""}<span class="note" style="display:block;margin-top:16px">${esc(t("tapFlip"))}</span></span>`}</button><div class="fcnav"><button class="btn ghost" id="fcPrev">← ${esc(t("prev"))}</button><button class="btn ghost" id="fcStill">${esc(t("still"))}</button><button class="btn" id="fcKnow">${esc(t("know"))}</button><button class="say" data-tsay="${x.id}" aria-pressed="false"><span>${esc(t("listen"))}</span></button><button class="btn ghost" id="fcNext">${esc(t("nextC"))} →</button></div>`;
+ const go=d=>{KI=(KI+d+list.length)%list.length;KF=false;renderTerms();$("#fcard").focus()};
+ $("#fcard").onclick=()=>{KF=!KF;renderTerms();$("#fcard").focus();if(KF)autoSay(L(x.d))};
+ $("#fcard").onkeydown=e=>{if(e.key==="ArrowRight"){e.preventDefault();go(1)}else if(e.key==="ArrowLeft"){e.preventDefault();go(-1)}};
+ $("#fcPrev").onclick=()=>go(-1);$("#fcNext").onclick=()=>go(1);
+ $("#fcKnow").onclick=()=>{if(!S.terms[x.id]){S.terms[x.id]=1;save()}announce(t("known"));go(1)};
+ $("#fcStill").onclick=()=>{if(S.terms[x.id]){delete S.terms[x.id];save()}go(1)}}
+$("#kSearch").addEventListener("input",()=>{KI=0;KF=false;renderTerms()});
+$("#kTopic").addEventListener("change",()=>{KI=0;KF=false;renderTerms()});
+$("#vList").onclick=()=>{KV="list";renderTerms()};$("#vCards").onclick=()=>{KV="cards";KI=0;KF=false;renderTerms();$("#fcard")?.focus()};
+$("#kList").addEventListener("click",e=>{const b=e.target.closest("[data-know]");if(b){const id=b.dataset.know;if(S.terms[id])delete S.terms[id];else S.terms[id]=1;save();renderTerms();$(`[data-know="${id}"]`)?.focus();announce(t(S.terms[id]?"known":"know"))}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tsay]");if(!b)return;if(b.getAttribute("aria-pressed")==="true"){stopSpeak();return}const x=TERMS.find(y=>y.id===b.dataset.tsay);speak(L(x.n)+". "+L(x.d),b)});
+function termQuestions(n){return shuffle(TERMS.filter(x=>!/^(Another name|Nama lain)/.test(x.d.en))).slice(0,n).map(x=>{const bad=synOf(x.id),pool=shuffle(TERMS.filter(y=>!bad.includes(y.id)&&!synOf(y.id).some(z=>bad.includes(z))));const same=pool.filter(y=>y.t===x.t),dis=[...same,...pool.filter(y=>y.t!==x.t)].slice(0,3);const opts=shuffle([x,...dis]);return{t:x.t,q:{en:t2("en","termQ")+" “"+x.d.en+"”",ms:t2("ms","termQ")+" “"+x.d.ms+"”"},o:{en:opts.map(y=>y.n.en),ms:opts.map(y=>y.n.ms)},a:opts.indexOf(x),e:{en:x.n.en+" (BM: "+x.n.ms+") — "+x.d.en,ms:x.n.ms+" (EN: "+x.n.en+") — "+x.d.ms}}})}
+const t2=(lg,k)=>TXT[lg][k];
+
+/* ---------- Simulation tabs ---------- */
+const tabs=$$("#simTabs [role=tab]");
+function selTab(tb,focus){tabs.forEach(x=>{const on=x===tb;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;$("#"+x.getAttribute("aria-controls")).hidden=!on});if(focus)tb.focus();if(tb.id==="t-cba")drawCba()}
+tabs.forEach((tb,i)=>{tb.onclick=()=>selTab(tb);tb.onkeydown=e=>{const k={ArrowRight:1,ArrowLeft:-1}[e.key];if(k){e.preventDefault();selTab(tabs[(i+k+tabs.length)%tabs.length],true)}}});
+function explore(k){if(!S.sims[k].x){S.sims[k].x=1;save()}}
+function complete(k,el){if(S.sims[k].x&&!S.sims[k].c){S.sims[k].c=1;save();announce(t("done"));autoSay(t("done"))}}
+
+/* Make or buy */
+const F=[{k:"u",en:"Unique requirements",ms:"Keperluan unik",h:{en:"How different are your needs from standard software?",ms:"Sejauh mana keperluan anda berbeza daripada perisian standard?"}},{k:"d",en:"Deadline pressure",ms:"Tekanan tarikh akhir",h:{en:"How soon must the system go live?",ms:"Berapa segera sistem perlu digunakan?"}},{k:"b",en:"Budget available",ms:"Bajet tersedia",h:{en:"1 = very tight, 5 = generous",ms:"1 = sangat terhad, 5 = mencukupi"}},{k:"e",en:"In-house IT expertise",ms:"Kepakaran IT dalaman",h:{en:"Do you have analysts and developers free?",ms:"Adakah penganalisis dan pembangun tersedia?"}},{k:"i",en:"Integration with existing systems",ms:"Integrasi dengan sistem sedia ada",h:{en:"Must it connect to legacy systems?",ms:"Perlu berhubung dengan sistem lama?"}},{k:"s",en:"Data sensitivity / control",ms:"Sensitiviti / kawalan data",h:{en:"How tightly must you control the data?",ms:"Seketat mana kawalan data diperlukan?"}}];
+const PRE=[{en:"UKM attendance system",ms:"Sistem kehadiran UKM",v:{u:3,d:3,b:3,e:4,i:4,s:4}},{en:"Nasi lemak online ordering",ms:"Pesanan dalam talian nasi lemak",v:{u:1,d:5,b:1,e:1,i:1,s:2}},{en:"Bank core system",ms:"Sistem teras bank",v:{u:2,d:2,b:4,e:3,i:3,s:5}},{en:"Unique research platform",ms:"Platform penyelidikan unik",v:{u:5,d:1,b:4,e:5,i:4,s:4}}];
+const ST=[{k:"in",en:"Develop in-house",ms:"Bangun sendiri"},{k:"buy",en:"Purchase a package",ms:"Beli pakej"},{k:"cus",en:"Customise a package",ms:"Ubah suai pakej"},{k:"saas",en:"Rent SaaS (outsource)",ms:"Sewa SaaS (sumber luar)"}];
+let MV={u:3,d:3,b:3,e:4,i:4,s:4};
+function mobScores(v){const{u,d,b,e,i,s}=v;return{in:9*u+5*b+9*e+5*i+6*s-9*d,buy:10*(6-u)+8*d+6*(6-b)+5*(6-e)-4*i,cus:60-8*Math.abs(u-3.5)-6*Math.abs(e-3)+5*b+4*d+4*i-2*s,saas:9*(6-u)+10*d+8*(6-b)+8*(6-e)-6*s-3*i}}
+function buildMob(){$("#mobPresets").innerHTML=PRE.map((p,j)=>`<button class="chipb" data-pre="${j}">${esc(L(p))}</button>`).join("");$("#mobCtl").innerHTML=F.map(f=>`<div class="ctl"><label for="f-${f.k}"><span>${esc(L(f))}</span><output id="o-${f.k}">${MV[f.k]}</output></label><input type="range" id="f-${f.k}" min="1" max="5" step="1" value="${MV[f.k]}" aria-describedby="h-${f.k}"><small id="h-${f.k}">${esc(L(f.h))}</small></div>`).join("");renderMob()}
+$("#mobCtl").addEventListener("input",e=>{const k=e.target.id.slice(2);MV[k]=+e.target.value;$("#o-"+k).textContent=MV[k];explore("mob");renderMob()});
+$("#mobPresets").addEventListener("click",e=>{const b=e.target.closest("[data-pre]");if(!b)return;MV={...PRE[+b.dataset.pre].v};explore("mob");buildMob()});
+const WHY={in:{en:"Your needs are unique and you have the skills and budget to build — you keep full control.",ms:"Keperluan anda unik dan anda ada kemahiran serta bajet untuk membina — anda mengekalkan kawalan penuh."},buy:{en:"Standard needs and a deadline favour a proven package: lower cost, faster, vendor upgrades.",ms:"Keperluan standard dan tarikh akhir sesuai dengan pakej terbukti: kos rendah, cepat, naik taraf vendor."},cus:{en:"Needs are partly unique: start from a package and adapt it — but watch cost and upgrade risks.",ms:"Keperluan sebahagiannya unik: mulakan dengan pakej dan sesuaikan — tetapi awasi risiko kos dan naik taraf."},saas:{en:"Little budget, no IT staff and an urgent deadline: rent a ready service and pay as you go.",ms:"Bajet kecil, tiada staf IT dan tarikh akhir mendesak: sewa perkhidmatan sedia ada dan bayar mengikut penggunaan."}};
+function renderMob(){const sc=mobScores(MV),mx=Math.max(...Object.values(sc),1),win=ST.reduce((a,b)=>sc[b.k]>sc[a.k]?b:a);$("#mobBars").innerHTML=ST.map(s=>{const p=Math.max(0,Math.round(sc[s.k]/mx*100));return`<div class="bar${s===win?" win":""}"><b>${esc(L(s))}</b><span class="tr"><i class="fl" style="width:${p}%;display:block"></i></span><span>${p}%</span></div>`}).join("");$("#mobVerdict").innerHTML=`<strong>${esc(t("best"))}: ${esc(L(win))}</strong><p>${esc(t("why"))}: ${esc(L(WHY[win.k]))}</p>`;if(win.k==="cus")complete("mob");chal("mob")}
+
+/* Cost-benefit */
+let CB={inv:50000,nb:[18000,20000,22000,20000],r:8};
+const rm=v=>(v<0?"−":"")+"RM"+Math.abs(Math.round(v)).toLocaleString("en-US");
+function buildCbaInputs(){$("#inv").value=CB.inv;$("#nbIn").innerHTML=CB.nb.map((v,j)=>`<div class="ctl"><label for="nb${j}"><span>${esc(t("year"))} ${j+1}</span></label><input type="number" id="nb${j}" min="0" step="1000" value="${v}" inputmode="numeric"></div>`).join("");$("#rate").value=CB.r;renderCba()}
+$("#p-cba").addEventListener("input",e=>{if(e.target.id==="inv")CB.inv=Math.max(0,+e.target.value||0);else if(e.target.id==="rate")CB.r=+e.target.value;else if(e.target.id.startsWith("nb"))CB.nb[+e.target.id.slice(2)]=Math.max(0,+e.target.value||0);explore("cba");renderCba()});
+$("#cbaPreset").onclick=()=>{CB={inv:50000,nb:[18000,20000,22000,20000],r:8};explore("cba");buildCbaInputs()};
+function cbaCalc(){const cum=[-CB.inv];CB.nb.forEach(v=>cum.push(cum[cum.length-1]+v));let pb=null;for(let y=1;y<cum.length;y++)if(cum[y]>=0){pb=y-1+(-cum[y-1])/(CB.nb[y-1]||1);break}if(CB.inv===0)pb=0;const tot=CB.nb.reduce((a,b)=>a+b,0),roi=CB.inv?(tot-CB.inv)/CB.inv:0,npv=CB.nb.reduce((a,v,j)=>a+v/Math.pow(1+CB.r/100,j+1),0)-CB.inv;return{cum,pb,roi,npv}}
+function renderCba(){const c=cbaCalc();$("#rateOut").textContent=CB.r+"%";$("#kPb").textContent=c.pb===null?t("never"):c.pb.toFixed(2)+" "+t("yrs");$("#kRoi").textContent=(c.roi*100).toFixed(0)+"%";$("#kNpv").textContent=rm(c.npv);const ok=c.npv>=0;$("#cbaVerdict").innerHTML=P.lang==="ms"?`<strong>${ok?"Pelaburan wajar dari segi kewangan":"Tidak mencapai pulangan yang dikehendaki"}</strong><p>${ok?`NPV positif pada ${CB.r}%: projek memperoleh lebih daripada pulangan minimum.`:`NPV negatif pada ${CB.r}%: faedah tidak menampung kos selepas didiskaun.`}${c.pb!==null?` Kos dibayar balik dalam ${c.pb.toFixed(1)} tahun.`:""}</p>`:`<strong>${ok?"Financially justified":"Does not meet the required return"}</strong><p>${ok?`NPV is positive at ${CB.r}%: the project earns more than the minimum return.`:`NPV is negative at ${CB.r}%: discounted benefits do not cover the cost.`}${c.pb!==null?` The cost is paid back in ${c.pb.toFixed(1)} years.`:""}</p>`;if(Math.abs(c.npv)<=500&&CB.r>0&&CB.inv>0)complete("cba");chal("cba");drawCba()}
+const svgVars=str=>str.replace(/<[^>]+>/g,tag=>{const st=[];tag=tag.replace(/\s(fill|stroke)="(var\([^"]*\))"/g,(m,a,b)=>{st.push(a+":"+b);return""});return st.length?tag.replace(/^<([\w-]+)/,`<$1 style="${st.join(";")}"`):tag});
+function drawCba(){const s=$("#cbaSvg");if(!s||!s.clientWidth)return;const W=s.clientWidth,H=s.clientHeight,c=cbaCalc().cum,mx=Math.max(...c.map(Math.abs),1),pad=28,bw=(W-pad*2)/c.length,z=H/2,cs=getComputedStyle(document.documentElement),teal="var(--tealf)",red="var(--red)",mut="var(--mut)",ln="var(--line)",narrow=W<420;let g=`<title>${esc(P.lang==="ms"?"Carta aliran tunai kumulatif":"Cumulative cash flow chart")}</title><line x1="${pad}" x2="${W-pad}" y1="${z}" y2="${z}" stroke="${ln}" stroke-width="1.5"/>`;c.forEach((v,j)=>{const h=Math.abs(v)/mx*(z-30),x=pad+j*bw+bw*.18,w=bw*.64,y=v>=0?z-h:z;g+=`<rect x="${x}" y="${y}" width="${w}" height="${Math.max(h,1)}" rx="4" fill="${v>=0?teal:red}"/><text x="${x+w/2}" y="${v>=0?y-6:y+h+14}" text-anchor="middle" font-size="${narrow?10:12}" font-weight="700" fill="${mut}">${narrow?Math.round(v/1000)+"k":rm(v)}</text><text x="${x+w/2}" y="${v>=0?z+16:z-6}" text-anchor="middle" font-size="12" fill="${mut}">${(P.lang==="ms"?"T":"Y")+j}</text>`});s.innerHTML=svgVars(g)}
+const cbaRO=new ResizeObserver(drawCba);cbaRO.observe($("#cbaSvg"));
+
+/* Vendor */
+const CR=[{en:"Price",ms:"Harga"},{en:"Features",ms:"Ciri"},{en:"Technical support",ms:"Sokongan teknikal"},{en:"Security",ms:"Keselamatan"},{en:"Implementation time",ms:"Masa pelaksanaan"}];
+const VS={A:[9,7,6,5,9],B:[6,8,7,9,5],C:[7,7,8,7,6]};const WP={eq:[20,20,20,20,20],sec:[15,25,15,30,15],bud:[40,20,10,20,10]};
+let VW=[...WP.eq];
+function buildVen(){$("#venCtl").innerHTML=CR.map((c,j)=>`<div class="ctl"><label for="w${j}"><span>${esc(L(c))}</span><output id="wo${j}"></output></label><input type="range" id="w${j}" min="0" max="50" step="5" value="${VW[j]}"></div>`).join("");renderVen()}
+$("#venCtl").addEventListener("input",e=>{VW[+e.target.id.slice(1)]=+e.target.value;explore("ven");renderVen()});
+$("#p-ven .presets").addEventListener("click",e=>{const b=e.target.closest("[data-w]");if(!b)return;VW=[...WP[b.dataset.w]];explore("ven");buildVen()});
+function renderVen(){const sw=VW.reduce((a,b)=>a+b,0)||1,pct=VW.map(w=>w/sw*100);pct.forEach((p,j)=>$("#wo"+j).textContent=Math.round(p)+"%");const un={},wt={};for(const v in VS){un[v]=VS[v].reduce((a,b)=>a+b,0);wt[v]=VS[v].reduce((a,s,j)=>a+s*pct[j],0)}const wu=Object.keys(un).reduce((a,b)=>un[b]>un[a]?b:a),ww=Object.keys(wt).reduce((a,b)=>wt[b]>wt[a]?b:a);
+ $("#venTbl").innerHTML=`<thead><tr><th scope="col">${esc(P.lang==="ms"?"Kriteria":"Criterion")}</th><th scope="col">${esc(t("weight"))}</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th></tr></thead><tbody>${CR.map((c,j)=>`<tr><th scope="row" style="font-weight:600">${esc(L(c))}</th><td>${Math.round(pct[j])}%</td><td>${VS.A[j]}</td><td>${VS.B[j]}</td><td>${VS.C[j]}</td></tr>`).join("")}<tr><th scope="row">${esc(t("unw"))}</th><td></td>${["A","B","C"].map(v=>`<td class="${v===wu?"win":""}">${un[v]}</td>`).join("")}</tr></tbody>`;
+ const mx=Math.max(...Object.values(wt));$("#venBars").innerHTML=`<b style="color:var(--head)">${esc(t("wtd"))} (/10)</b>`+["A","B","C"].map(v=>`<div class="bar${v===ww?" win":""}"><b>${esc(t("vend"))} ${v}</b><span class="tr"><i class="fl" style="width:${wt[v]/10*100}%;display:block"></i></span><span>${(wt[v]/10).toFixed(2)}</span></div>`).join("");
+ $("#venVerdict").innerHTML=P.lang==="ms"?`<strong>${esc(t("winner"))}: Vendor ${ww}</strong><p>${wu===ww?`Sama dengan model tanpa pemberat (Vendor ${wu}).`:`Berbeza daripada model tanpa pemberat, yang memilih Vendor ${wu}. Pemberat mengubah keputusan!`}</p>`:`<strong>${esc(t("winner"))}: Vendor ${ww}</strong><p>${wu===ww?`Same as the unweighted model (Vendor ${wu}).`:`Different from the unweighted model, which picks Vendor ${wu}. The weights changed the decision!`}</p>`;
+ if(ww==="C"&&mx-Math.min(...Object.values(wt))>0)complete("ven");chal("ven")}
+function chal(k){const el=$("#"+k+"Chal"),d=S.sims[k].c;el.classList.toggle("done",!!d);const sp=el.querySelector("div span:last-child");if(d&&!el.querySelector(".dn"))sp.insertAdjacentHTML("afterend",`<strong class="dn" style="display:block;color:var(--goldt)">${esc(t("done"))}</strong>`);if(!d)el.querySelector(".dn")?.remove();else el.querySelector(".dn").textContent=t("done");$("#d-"+k).classList.toggle("on",!!(S.sims[k].x&&S.sims[k].c))}
+
+/* ---------- Quiz ---------- */
+let QZ=null;
+function buildTopicSel(){const cur=$("#qTopic").value||"all";$("#qTopic").innerHTML=`<option value="all">${esc(t("allTopics"))}</option><option value="terms">${esc(t("kQuiz"))}</option>`+Object.keys(TOPICS).map(k=>`<option value="${k}">${esc(L(TOPICS[k]))}</option>`).join("");$("#qTopic").value=cur;$("#qBest").textContent=S.quiz.best==null?t("noBest"):t("bestIs",{s:S.quiz.best+"%"})}
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+$("#qStart").onclick=()=>{const tp=$("#qTopic").value;QZ={tp,list:tp==="terms"?termQuestions(10):shuffle(Q.filter(q=>tp==="all"||q.t===tp)),i:0,ans:null,score:0,miss:new Set(),done:false};renderQuiz(true)};
+function renderQuiz(focus){const box=$("#qBox");if(!QZ){box.innerHTML=`<h3>${esc(t("pTitle"))}</h3><p class="lead" style="font-size:1rem">${esc(t("qIntro"))}</p>`;return}
+ if(QZ.done){const p=Math.round(QZ.score/QZ.list.length*100),miss=[...QZ.miss];box.innerHTML=`<h3>${esc(t("qDone"))}</h3><p class="big">${QZ.score}/${QZ.list.length}</p><p><strong>${p}%</strong> — ${esc(t(p>=80?"great":p>=50?"good":"low"))}</p>${miss.length?`<p>${esc(t("review"))} ${miss.map(k=>`<a href="#mod-${k}" data-open="${k}">${esc(L(TOPICS[k]))}</a>`).join(", ")}</p>`:""}<div class="qnav"><button class="btn" id="qAgain">${esc(t("qRestart"))}</button></div>`;$("#qAgain").onclick=()=>$("#qStart").click();if(focus)box.querySelector("h3").focus?.();return}
+ const q=QZ.list[QZ.i],ans=QZ.ans;
+ box.innerHTML=`<div class="qhead"><span>${esc(t("qOf",{a:QZ.i+1,b:QZ.list.length}))} · ${esc(L(TOPICS[q.t]))}</span><span>${esc(t("score"))}: ${QZ.score}</span></div><div class="qbar"><i style="width:${(QZ.i+(ans!=null?1:0))/QZ.list.length*100}%"></i></div><p class="qtext" id="qtext" tabindex="-1">${esc(L(q.q))}</p><div class="opts" role="group" aria-labelledby="qtext">${L(q.o).map((o,j)=>`<button class="opt${ans!=null?(j===q.a?" ok":j===ans?" no":""):""}" data-opt="${j}" ${ans!=null?"disabled":""}><kbd>${j+1}</kbd><span>${esc(o)}</span></button>`).join("")}</div><div class="fb ${ans!=null?(ans===q.a?"ok":"no"):""}" id="fb" ${ans==null?"hidden":""} aria-live="polite">${ans!=null?`<strong>${esc(t(ans===q.a?"correct":"wrong"))}</strong>${ans!==q.a?`<p>${esc(t("answerIs"))}: <b>${esc(L(q.o)[q.a])}</b></p>`:""}<p>${esc(L(q.e))}</p>`:""}</div>${ans!=null?`<div class="qnav"><button class="btn" id="qNext">${esc(t(QZ.i+1<QZ.list.length?"next":"finish"))}</button></div>`:""}`;
+ if(ans!=null){$("#qNext").onclick=nextQ;$("#qNext").focus()}else if(focus){$("#qtext").focus();autoSay(L(q.q)+". "+L(q.o).map((o,j)=>(j+1)+". "+o).join(". "))}}
+function answer(j){if(!QZ||QZ.done||QZ.ans!=null)return;const q=QZ.list[QZ.i];QZ.ans=j;const ok=j===q.a;if(ok)QZ.score++;else QZ.miss.add(q.t);const ts=S.quiz.topic[q.t]||{c:0,n:0};ts.n++;if(ok)ts.c++;S.quiz.topic[q.t]=ts;renderQuiz();autoSay(t(ok?"correct":"wrong")+" "+(ok?"":t("answerIs")+": "+L(q.o)[q.a]+". ")+L(q.e));save()}
+function nextQ(){QZ.ans=null;QZ.i++;if(QZ.i>=QZ.list.length){QZ.done=true;const p=Math.round(QZ.score/QZ.list.length*100);const d=new Date();S.quiz.attempts.unshift({d:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`,tp:QZ.tp,s:QZ.score,n:QZ.list.length});S.quiz.attempts=S.quiz.attempts.slice(0,20);if(QZ.tp==="all")S.quiz.best=Math.max(S.quiz.best??0,p);save();buildTopicSel();autoSay(t("qDone")+". "+QZ.score+" / "+QZ.list.length)}renderQuiz(true)}
+$("#qBox").addEventListener("click",e=>{const b=e.target.closest("[data-opt]");if(b)answer(+b.dataset.opt);const o=e.target.closest("[data-open]");if(o){const d=$("#mod-"+o.dataset.open);if(d)d.open=true}});
+document.addEventListener("keydown",e=>{if(!QZ||QZ.done||e.target.matches("input,select,textarea"))return;const r=$("#practise").getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;if(/^[1-4]$/.test(e.key))answer(+e.key-1)});
+
+/* ---------- Progress ---------- */
+function calc(){const kt=TERMS.filter(x=>S.terms&&S.terms[x.id]).length,l=MODS.filter(m=>S.learned[m.id]).length,s=["mob","cba","ven"].reduce((a,k)=>a+S.sims[k].x+S.sims[k].c,0),q=S.quiz.best??0;const lp=Math.round((l/6*.6+kt/TERMS.length*.4)*100),sp=Math.round(s/6*100);return{kt,l,s,q,lp,sp,o:Math.round(lp*.3+sp*.3+q*.4)}}
+const BADGES=[{id:"b1",ic:"1",en:"First step",ms:"Langkah pertama",d:{en:"Learn 1 topic",ms:"Faham 1 topik"},f:c=>c.l>=1},{id:"b2",ic:"6",en:"Knowledge builder",ms:"Pembina ilmu",d:{en:"Learn all 6 topics",ms:"Faham semua 6 topik"},f:c=>c.l>=6},{id:"b3",ic:"⚙",en:"Explorer",ms:"Peneroka",d:{en:"Try all 3 simulations",ms:"Cuba semua 3 simulasi"},f:()=>["mob","cba","ven"].every(k=>S.sims[k].x)},{id:"b4",ic:"★",en:"Problem solver",ms:"Penyelesai masalah",d:{en:"Complete 3 challenges",ms:"Selesaikan 3 cabaran"},f:()=>["mob","cba","ven"].every(k=>S.sims[k].c)},{id:"b5",ic:"✓",en:"Quiz master",ms:"Pakar kuiz",d:{en:"Score 80%+ in the full quiz",ms:"Skor 80%+ dalam kuiz penuh"},f:c=>c.q>=80},{id:"b6",ic:"3",en:"Persistent",ms:"Gigih",d:{en:"Make 3 quiz attempts",ms:"Buat 3 cubaan kuiz"},f:()=>S.quiz.attempts.length>=3},{id:"b7",ic:"A",en:"Word collector",ms:"Pengumpul istilah",d:{en:"Know 20 key terms",ms:"Kuasai 20 istilah"},f:c=>c.kt>=20},{id:"b8",ic:"47",en:"Vocabulary master",ms:"Pakar istilah",d:{en:"Know all 47 key terms",ms:"Kuasai semua 47 istilah"},f:c=>c.kt>=TERMS.length}];
+function progressSpeech(){const c=calc();return P.lang==="ms"?`Kemajuan keseluruhan anda ${c.o} peratus. Topik difahami ${c.l} daripada 6. Istilah dikuasai ${c.kt} daripada ${TERMS.length}. Simulasi ${c.s} daripada 6. Skor kuiz terbaik ${S.quiz.best??0} peratus.`:`Your overall progress is ${c.o} percent. Topics learned ${c.l} of 6. Key terms known ${c.kt} of ${TERMS.length}. Simulations ${c.s} of 6. Best quiz score ${S.quiz.best??0} percent.`}
+function renderAll(){const c=calc();$("#ring").style.strokeDashoffset=553*(1-c.o/100);$("#ringTxt").textContent=c.o+"%";$("#stL").textContent=c.l+"/6";$("#stK").textContent=c.kt+"/"+TERMS.length;$("#stS").textContent=c.s+"/6";$("#stQ").textContent=S.quiz.best==null?"–":S.quiz.best+"%";
+ $("#topicBars").innerHTML=Object.keys(TOPICS).map(k=>{const s=S.quiz.topic[k];const p=s&&s.n?Math.round(s.c/s.n*100):null;return`<div class="bar${p!=null&&p>=80?" win":""}"><b>${esc(L(TOPICS[k]))}</b><span class="tr"><i class="fl" style="width:${p??0}%;display:block"></i></span><span>${p==null?"–":p+"%"}</span></div>`}).join("")+`<p class="note">${P.lang==="ms"?"“–” = belum dicuba":"“–” = not tried yet"}</p>`;
+ $("#badges").innerHTML=BADGES.map(b=>{const on=b.f(c);return`<div class="bdg${on?" on":""}"><i aria-hidden="true">${b.ic}</i><div><b>${esc(L(b))}</b><small>${esc(L(b.d))}${on?" ✓":""}</small></div></div>`}).join("");
+ $("#hist").innerHTML=S.quiz.attempts.length?S.quiz.attempts.slice(0,5).map(a=>`<li><span>${esc(a.d)} · ${esc(a.tp==="all"?t("allTopics"):a.tp==="terms"?t("kQuiz"):L(TOPICS[a.tp]||{en:a.tp}))}</span><b>${a.s}/${a.n}</b></li>`).join(""):`<li><span>${esc(t("noHist"))}</span></li>`;
+ const nx=c.l<6?["nx1","#learn"]:c.kt<TERMS.length?["nx6","#terms"]:c.s<6?["nx2","#simulate"]:S.quiz.best==null?["nx3","#practise"]:S.quiz.best<80?["nx4","#practise"]:["nx5","#learn"];$("#nextStep").innerHTML=`<b>${esc(t("nextL"))}</b><p style="margin:.3em 0 .6em">${esc(t(nx[0]))}</p><a href="${nx[1]}" class="btn" style="background:var(--btnt);color:var(--btn);border-color:var(--btnt);text-decoration:none;display:inline-flex;align-items:center">${esc(t("go"))} →</a>`;
+ const cb=$("#continueBtn");if(c.o>0){cb.textContent=t("cont");cb.href=nx[1]}else{cb.textContent=t("start");cb.href="#learn"}
+ ["mob","cba","ven"].forEach(k=>{if($("#"+k+"Chal"))chal(k)});drawPath()}
+$("#resetBtn").onclick=()=>{const b=$("#resetBox");b.innerHTML=`<span>${esc(t("resetQ"))}</span><button class="btn" id="rsY" style="background:var(--red);border-color:var(--red);color:#fff">${esc(t("yes"))}</button><button class="btn ghost" id="rsN">${esc(t("cancel"))}</button>`;$("#rsN").focus();$("#rsN").onclick=restoreReset;$("#rsY").onclick=()=>{S=blank();S.updatedAt=Date.now();QZ=null;save();buildMods();renderTerms();buildTopicSel();renderQuiz();restoreReset()}};
+function restoreReset(){$("#resetBox").innerHTML=`<button class="btn ghost" id="resetBtn">${esc(t("reset"))}</button>`;bindReset()}
+function bindReset(){$("#resetBtn").onclick=()=>{const b=$("#resetBox");b.innerHTML=`<span>${esc(t("resetQ"))}</span><button class="btn" id="rsY" style="background:var(--red);border-color:var(--red);color:#fff">${esc(t("yes"))}</button><button class="btn ghost" id="rsN">${esc(t("cancel"))}</button>`;$("#rsN").focus();$("#rsN").onclick=restoreReset;$("#rsY").onclick=()=>{S=blank();S.updatedAt=Date.now();QZ=null;save();buildMods();renderTerms();buildTopicSel();renderQuiz();restoreReset()}}}
+
+/* ---------- Hero path picture ---------- */
+function drawPath(){const s=$("#pathSvg");if(!s||!s.clientWidth)return;const W=s.clientWidth,H=s.clientHeight,c=calc(),cs=getComputedStyle(document.documentElement),v=n=>`var(${n})`;const st=[["s1t",c.lp,"#learn"],["s2t",c.sp,"#simulate"],["s3t",c.q,"#practise"],["s4t",c.o,"#progress"]];const pts=[[.18,.22],[.72,.3],[.28,.66],[.78,.8]].map(([x,y])=>[x*W,y*H]);const R=Math.min(W,H)*.105;let d=`M${pts[0][0]},${pts[0][1]}`;for(let i=1;i<4;i++){const[a,b]=pts[i-1],[x,y]=pts[i];d+=` C${a},${(b+y)/2} ${x},${(b+y)/2} ${x},${y}`}
+ let g=`<path d="${d}" fill="none" stroke="${v("--line")}" stroke-width="10" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${v("--gold")}" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/>`;
+ st.forEach(([k,p],i)=>{const[x,y]=pts[i],C=2*Math.PI*R,full=p>=100;g+=`<circle cx="${x}" cy="${y+4}" r="${R+8}" fill="#000" opacity=".08"/><circle cx="${x}" cy="${y}" r="${R+8}" fill="${v("--card")}" stroke="${v("--line")}"/><circle cx="${x}" cy="${y}" r="${R}" fill="none" stroke="${v("--surf")}" stroke-width="7"/><circle cx="${x}" cy="${y}" r="${R}" fill="none" stroke="${i===3?v("--gold"):v("--tealf")}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p/100)}" transform="rotate(-90 ${x} ${y})"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="${Math.max(13,R*.48)}" font-weight="800" fill="${v("--head")}">${full?"✓":p+"%"}</text><text x="${x}" y="${y+R+30}" text-anchor="middle" font-size="15" font-weight="700" fill="${v("--head")}">${i+1}. ${esc(t(k))}</text>`});s.innerHTML=svgVars(g);$("#mapLbl").textContent=t("mapLbl",{l:c.lp,s:c.sp,p:c.q,o:c.o})}
+const pathRO=new ResizeObserver(drawPath);pathRO.observe($("#pathFig"));
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{applyPrefs();drawPath();drawCba()});
+new MutationObserver(()=>{applyPrefs()}).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+
+/* ---------- init ---------- */
+applyPrefs();applyLang();bindReset();setSaved("l");
+}
+</script>
+</body>
+</html>
